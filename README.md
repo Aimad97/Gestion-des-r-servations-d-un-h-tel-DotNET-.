@@ -42,7 +42,7 @@ QuestPDF demande de déclarer la licence au démarrage (`QuestPDF.Settings.Licen
 
 - SDK .NET 10 (`dotnet --list-sdks`)
 - SQL Server LocalDB (installé avec Visual Studio) ou une autre instance SQL Server
-- Outil EF Core : `dotnet tool install --global dotnet-ef`
+- Outil EF Core : déclaré dans `dotnet-tools.json`, installez-le avec `dotnet tool restore`
 
 ## Démarrage
 
@@ -55,6 +55,31 @@ dotnet run --project src/HotelReservation.WebClient
 
 La chaîne de connexion `HotelReservationDb` se trouve dans `appsettings.json` des deux projets web.
 
+## Base de données
+
+Le modèle EF Core suit le diagramme de classes : `Utilisateur`, `Client`, `TypeChambre`, `Chambre`, `Reservation`, `Paiement`, `Alerte`, et les énumérations `RoleUtilisateur`, `StatutReservation`, `ModePaiement`, `StatutPaiement` (stockées en texte).
+
+Créer la base, au choix :
+
+- lancer le BackOffice : il applique automatiquement les migrations au démarrage ;
+- ou en ligne de commande :
+
+```bash
+dotnet tool restore
+dotnet ef database update -p src/HotelReservation.Data -s src/HotelReservation.BackOffice
+```
+
+- ou exécuter le script SQL `database/InitialCreate.sql` dans SQL Server Management Studio.
+
+Ajouter une migration après une modification des entités :
+
+```bash
+dotnet ef migrations add NomDeLaMigration -p src/HotelReservation.Data -s src/HotelReservation.BackOffice -o Migrations
+```
+
+Règles en base : e-mails uniques (utilisateurs, clients), numéro de chambre unique, `DateFin > DateDebut`, montant de paiement > 0, prix ≥ 0, capacité > 0. Supprimer une réservation supprime ses paiements ; un type de chambre, une chambre ou un client ayant des réservations ne peut pas être supprimé.
+
 ## Avancement
 
 - [x] 1. Initialiser le dépôt GitHub et la solution .NET (Data / Services / BackOffice / WebClient)
+- [x] 2. Modéliser les entités EF Core et générer la première migration + base de données

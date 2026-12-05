@@ -1,9 +1,21 @@
+using HotelReservation.Data;
+using HotelReservation.Data.Context;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddHotelData(builder.Configuration);
 
 var app = builder.Build();
+
+// Crée la base et applique les migrations en attente au démarrage du back office.
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<HotelDbContext>();
+    db.Database.Migrate();
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
