@@ -1,12 +1,11 @@
 @model AccueilViewModel
 @{
     ViewData["Title"] = "Réservation en ligne";
-    // Petits chiffres affichés dans le bandeau, calculés à partir des types de chambres en base.
     var prixMin = Model.Types.Count > 0 ? Model.Types.Min(t => t.PrixParNuit) : 0m;
     var capaciteMax = Model.Types.Count > 0 ? Model.Types.Max(t => t.Capacite) : 0;
 }
 
-@* 1. Bandeau principal *@
+@* bandeau *@
 <section class="bandeau-accueil">
     <div class="container position-relative">
         <div class="surtitre mb-3">Riad &amp; hôtel · Marrakech</div>
@@ -26,12 +25,12 @@
 </section>
 
 <div class="container">
-    @* 2. Formulaire de recherche qui « flotte » sur le bandeau *@
+    @* recherche *@
     <div class="recherche-flottante">
         <partial name="_FormulaireRecherche" model="Model.Recherche" />
     </div>
 
-    @* 3. Nos atouts *@
+    @* atouts *@
     <div class="row g-4 mt-4">
         <div class="col-md-4">
             <div class="atout">
@@ -53,7 +52,7 @@
         </div>
     </div>
 
-    @* 4. Le riad : une vraie photo + les services *@
+    @* l'hotel *@
     <div class="row g-5 align-items-center riad">
         <div class="col-md-5">
             <div class="photo"><img src="~/images/riad.jpg" alt="Le patio de l'hôtel" loading="lazy" /></div>
@@ -74,7 +73,7 @@
         </div>
     </div>
 
-    @* 5. Nos chambres *@
+    @* chambres *@
     <div class="titre-section">
         <div class="surligne">Nos chambres</div>
         <h2>Du confort simple à la suite avec vue</h2>
@@ -116,7 +115,7 @@
         </div>
     }
 
-    @* 6. Comment ça marche *@
+    @* etapes *@
     <div class="titre-section">
         <div class="surligne">Simple et rapide</div>
         <h2>Comment ça marche ?</h2>
@@ -139,7 +138,7 @@
         </div>
     </div>
 
-    @* 7. Appel à réserver *@
+    
     <div class="appel d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
             <h2 class="mb-1">Prêt pour Marrakech ?</h2>

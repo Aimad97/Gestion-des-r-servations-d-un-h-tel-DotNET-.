@@ -2,10 +2,7 @@ using Microsoft.AspNetCore.Html;
 
 namespace HotelReservation.WebClient.Infrastructure;
 
-/// <summary>
-/// Icônes SVG du site (tirées de Bootstrap Icons, licence MIT), à la place des emojis.
-/// Exemple dans une vue : @Icones.Svg("calendrier"). L'icône prend la couleur du texte (currentColor).
-/// </summary>
+// icones svg (bootstrap icons) utilisees a la place des emojis
 public static class Icones
 {
     private static readonly Dictionary<string, string> Chemins = new()

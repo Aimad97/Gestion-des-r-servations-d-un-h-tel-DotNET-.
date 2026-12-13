@@ -1,10 +1,8 @@
 @model TypeChambre
 @inject IWebHostEnvironment Env
 @{
-    // Une des 4 ambiances de couleur du design (bleu, terracotta, vert, violet), selon l'identifiant du type.
     var ambiance = $"ambiance-{Model.Id % 4}";
-    // Photo : celle choisie dans le back office (ImageUrl), sinon une photo par défaut selon le nom du type
-    // (wwwroot/images/chambres/simple.jpg, double.jpg...), sinon le fond de couleur avec l'icône de lit.
+    // si pas d'image dans la base on prend la photo par defaut du type
     var photo = Model.ImageUrl;
     if (string.IsNullOrWhiteSpace(photo))
     {
