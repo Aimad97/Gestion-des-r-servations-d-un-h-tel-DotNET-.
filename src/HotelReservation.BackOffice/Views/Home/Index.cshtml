@@ -1,8 +1,156 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@using HotelReservation.Services.Interfaces
+@model TableauDeBord
+@inject IAlerteService AlertesService
+@{
+    ViewData["Title"] = "Tableau de bord";
+    var francais = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
+    var alertes = await AlertesService.ConsulterAlertesAsync(nombreMax: 4);
+    var horsService = Model.NombreChambres - Model.ChambresEnService;
+    var libres = Math.Max(Model.ChambresEnService - Model.ChambresOccupees, 0);
 }
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 mb-0">Tableau de bord</h1>
+        <div class="text-muted">@Model.Date.ToString("dddd d MMMM yyyy", francais)</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-controller="Reservations" asp-action="Reception" class="btn btn-outline-primary">@Icone.Svg("reception") Scanner un QR code</a>
+        <a asp-controller="Reservations" asp-action="Nouvelle" class="btn btn-primary">@Icone.Svg("plus") Nouvelle réservation</a>
+    </div>
+</div>
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="row g-3 mb-3">
+    <div class="col-sm-6 col-xl-3">
+        <a class="carte indicateur accent h-100" asp-controller="Reservations" asp-action="Index" asp-route-statut="@StatutReservation.EnAttente">
+            <span class="indicateur-tete"><span class="libelle">Réservations en attente</span><span class="indicateur-icone">@Icone.Svg("attente")</span></span>
+            <span class="valeur">@Model.ReservationsEnAttente</span>
+            <span class="small text-muted">à confirmer ou à encaisser</span>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="carte indicateur h-100">
+            <span class="indicateur-tete"><span class="libelle">Arrivées du jour</span><span class="indicateur-icone">@Icone.Svg("arrivee")</span></span>
+            <span class="valeur">@Model.ArriveesDuJour.Count</span>
+            <span class="small text-muted">@Model.ArriveesDuJour.Count(r => r.DateArrivee is not null) déjà enregistrée(s)</span>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="carte indicateur h-100">
+            <span class="indicateur-tete"><span class="libelle">Départs du jour</span><span class="indicateur-icone">@Icone.Svg("depart")</span></span>
+            <span class="valeur">@Model.DepartsDuJour.Count</span>
+            <span class="small text-muted">@Model.SejoursEnCours.Count séjour(s) en cours</span>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <a class="carte indicateur h-100" asp-controller="Paiements" asp-action="Index">
+            <span class="indicateur-tete"><span class="libelle">Encaissé ce mois-ci</span><span class="indicateur-icone">@Icone.Svg("paiement")</span></span>
+            <span class="valeur">@Affichage.Prix(Model.ChiffreAffairesDuMois)</span>
+            <span class="small text-muted">paiements reçus</span>
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-5 col-xl-3">
+        <div class="carte h-100">
+            <h2 class="h6">Chambres ce soir</h2>
+            <div class="repartition" role="img" aria-label="@Model.ChambresOccupees réservées, @libres libres, @horsService hors service">
+                @if (Model.ChambresOccupees > 0)
+                {
+                    <span class="ton-occupee" style="flex:@Model.ChambresOccupees"></span>
+                }
+                @if (libres > 0)
+                {
+                    <span class="ton-libre" style="flex:@libres"></span>
+                }
+                @if (horsService > 0)
+                {
+                    <span class="ton-service" style="flex:@horsService"></span>
+                }
+            </div>
+            <dl class="legende">
+                <div><i class="ton-occupee"></i><dt>Réservées</dt><dd>@Model.ChambresOccupees</dd></div>
+                <div><i class="ton-libre"></i><dt>Libres</dt><dd>@libres</dd></div>
+                <div><i class="ton-service"></i><dt>Hors service</dt><dd>@horsService</dd></div>
+            </dl>
+            <div class="small text-muted mt-3">Taux d'occupation : <strong class="text-body">@Model.TauxOccupation.ToString("P0", francais)</strong></div>
+        </div>
+    </div>
+    <div class="col-md-7 col-xl-5">
+        <div class="carte h-100 d-flex flex-column">
+            <h2 class="h6 mb-0">Chambres réservées par nuit</h2>
+            <div class="small text-muted">@Model.OccupationAVenir.Count prochaines nuits, sur @Model.ChambresEnService chambres en service</div>
+            <div class="graphique-occupation" role="img" aria-label="Nombre de chambres réservées par nuit">
+                @foreach (var jour in Model.OccupationAVenir)
+                {
+                    var hauteur = (int)Math.Round(jour.Taux * 100);
+                    <div class="colonne" title="Nuit du @jour.Date.ToString("dddd d MMMM", francais) : @jour.ChambresOccupees / @jour.ChambresEnService chambres (@jour.Taux.ToString("P0", francais))">
+                        <span class="valeur">@(jour.ChambresOccupees > 0 ? jour.ChambresOccupees.ToString() : "")</span>
+                        <div class="barre" style="height:@(hauteur)%"></div>
+                    </div>
+                }
+            </div>
+            <div class="axe-occupation mt-1" aria-hidden="true">
+                @foreach (var jour in Model.OccupationAVenir)
+                {
+                    <span>@jour.Date.ToString("dd", francais)</span>
+                }
+            </div>
+            <details class="mt-2 small">
+                <summary class="text-muted">Voir les valeurs</summary>
+                <table class="table table-sm mt-2 mb-0">
+                    <thead><tr><th>Nuit</th><th>Chambres réservées</th><th>Taux</th></tr></thead>
+                    <tbody>
+                        @foreach (var jour in Model.OccupationAVenir)
+                        {
+                            <tr><td>@Affichage.Date(jour.Date)</td><td>@jour.ChambresOccupees / @jour.ChambresEnService</td><td>@jour.Taux.ToString("P0", francais)</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </details>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="carte h-100">
+            <div class="d-flex justify-content-between align-items-baseline">
+                <h2 class="h6 mb-0">Dernières alertes</h2>
+                <a class="small" asp-controller="Alertes" asp-action="Index">Tout voir</a>
+            </div>
+            @if (alertes.Count == 0)
+            {
+                <p class="text-muted small mt-3 mb-0">Aucune alerte pour l'instant.</p>
+            }
+            @foreach (var a in alertes)
+            {
+                <div class="alerte @(a.EstLue ? "lue" : "")">
+                    @Affichage.IconeAlerte(a.Type)
+                    <div class="alerte-texte small">
+                        <div class="fw-semibold">@Libelles.DeTypeAlerte(a.Type) <span class="text-muted fw-normal">· @Affichage.DateHeure(a.Date)</span></div>
+                        @a.Message
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-xl-6">
+        <div class="carte h-100">
+            <h2 class="h6">Arrivées du jour</h2>
+            <partial name="_TableauReservations" model="Model.ArriveesDuJour" />
+        </div>
+    </div>
+    <div class="col-xl-6">
+        <div class="carte h-100">
+            <h2 class="h6">Départs du jour</h2>
+            <partial name="_TableauReservations" model="Model.DepartsDuJour" />
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="carte">
+            <h2 class="h6">Séjours en cours</h2>
+            <partial name="_TableauReservations" model="Model.SejoursEnCours" />
+        </div>
+    </div>
 </div>

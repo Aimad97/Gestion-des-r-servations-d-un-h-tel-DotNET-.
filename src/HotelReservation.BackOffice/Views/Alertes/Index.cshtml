@@ -1,0 +1,54 @@
+@model AlertesIndexViewModel
+@{
+    ViewData["Title"] = "Alertes";
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="h3 mb-0">Alertes <span class="statut statut-erreur align-middle">@Model.NombreNonLues non lue(s)</span></h1>
+    <div class="d-flex gap-2">
+        <div class="btn-group">
+            <a asp-action="Index" class="btn btn-outline-secondary @(Model.NonLuesSeulement ? "" : "active")">Toutes</a>
+            <a asp-action="Index" asp-route-nonLuesSeulement="true" class="btn btn-outline-secondary @(Model.NonLuesSeulement ? "active" : "")">Non lues</a>
+        </div>
+        @if (Model.NombreNonLues > 0)
+        {
+            <form asp-action="ToutMarquerLu" method="post">
+                <button type="submit" class="btn btn-primary">Tout marquer comme lu</button>
+            </form>
+        }
+    </div>
+</div>
+<div class="carte">
+    @if (Model.Alertes.Count == 0)
+    {
+        <p class="text-muted mb-0">Aucune alerte.</p>
+    }
+    else
+    {
+        <ul class="list-unstyled mb-0">
+            @foreach (var a in Model.Alertes)
+            {
+                <li class="alerte @(a.EstLue ? "lue" : "")">
+                    @Affichage.IconeAlerte(a.Type)
+                    <div class="alerte-texte">
+                        <div class="small">
+                            <span class="fw-semibold">@Libelles.DeTypeAlerte(a.Type)</span>
+                            · @Affichage.DateHeure(a.Date)
+                            @if (!a.EstLue)
+                            {
+                                <span class="statut statut-fort ms-1">Nouveau</span>
+                            }
+                        </div>
+                        <div>@a.Message</div>
+                    </div>
+                    @if (!a.EstLue)
+                    {
+                        <form asp-action="MarquerLue" asp-route-id="@a.Id" method="post">
+                            <input type="hidden" name="nonLuesSeulement" value="@Model.NonLuesSeulement.ToString()" />
+                            <button type="submit" class="btn btn-sm btn-outline-secondary text-nowrap">Marquer lue</button>
+                        </form>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</div>

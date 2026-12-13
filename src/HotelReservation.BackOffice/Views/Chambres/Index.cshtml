@@ -1,0 +1,74 @@
+@model ChambresIndexViewModel
+@{
+    ViewData["Title"] = "Chambres";
+    var admin = User.EstAdministrateur();
+    var retour = Context.Request.Path + Context.Request.QueryString;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Chambres</h1>
+    @if (admin)
+    {
+        <a asp-action="Creer" class="btn btn-primary">@Icone.Svg("plus") Nouvelle chambre</a>
+    }
+</div>
+<form method="get" class="carte mb-3 row g-2 align-items-end formulaire-filtres">
+    <div class="col-sm-6 col-md-4">
+        <label class="form-label" for="typeChambreId">Type</label>
+        <select id="typeChambreId" name="typeChambreId" class="form-select" asp-items="Model.Types" onchange="this.form.submit()">
+            <option value="">Tous les types</option>
+        </select>
+    </div>
+    <div class="col-auto"><noscript><button class="btn btn-outline-primary">Filtrer</button></noscript></div>
+</form>
+<div class="carte">
+    @if (Model.Chambres.Count == 0)
+    {
+        <p class="text-muted mb-0">Aucune chambre.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr><th>Numéro</th><th>Étage</th><th>Type</th><th class="text-end">Prix / nuit</th><th>État</th><th>Ce soir</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model.Chambres)
+                    {
+                        <tr>
+                            <td class="fw-semibold"><a asp-action="Details" asp-route-id="@c.Id">@c.Numero</a></td>
+                            <td>@c.Etage</td>
+                            <td>@c.TypeChambre.Nom <span class="text-muted small">(@c.TypeChambre.Capacite pers.)</span></td>
+                            <td class="text-end text-nowrap">@Affichage.Prix(c.TypeChambre.PrixParNuit)</td>
+                            <td>
+                                @if (c.EstDisponible)
+                                {
+                                    <span class="statut statut-ok">En service</span>
+                                }
+                                else
+                                {
+                                    <span class="statut statut-neutre">Hors service</span>
+                                }
+                            </td>
+                            <td><span class="statut @(Model.Occupees.Contains(c.Id) ? "statut-attente" : "statut-neutre")">@(Model.Occupees.Contains(c.Id) ? "Occupée" : "Libre")</span></td>
+                            <td class="text-end text-nowrap">
+                                <form asp-action="Disponibilite" asp-route-id="@c.Id" method="post" class="d-inline">
+                                    <input type="hidden" name="estDisponible" value="@((!c.EstDisponible).ToString())" />
+                                    <input type="hidden" name="retour" value="@retour" />
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">@(c.EstDisponible ? "Mettre hors service" : "Remettre en service")</button>
+                                </form>
+                                @if (admin)
+                                {
+                                    <a asp-action="Modifier" asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary">Modifier</a>
+                                    <form asp-action="Supprimer" asp-route-id="@c.Id" method="post" class="d-inline" data-confirmer="Supprimer la chambre @c.Numero ?">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

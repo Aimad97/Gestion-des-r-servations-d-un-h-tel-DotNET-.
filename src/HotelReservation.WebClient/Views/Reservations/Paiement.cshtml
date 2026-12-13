@@ -1,0 +1,121 @@
+@model PaiementViewModel
+@{
+    ViewData["Title"] = "Règlement";
+    var reservation = Model.Reservation!;
+    var dejaPaye = Model.PrixTotal - Model.SoldeRestant;
+}
+<div class="container" style="max-width: 980px;">
+    <div class="page-titre">
+        <div class="text-gris small mb-1">Étape 2 sur 2 · Réservation @Affichage.Numero(reservation)</div>
+        <h1>Règlement</h1>
+        @if (reservation.ExpireLe is DateTime limite)
+        {
+            <p class="text-gris mb-0">Chambre gardée jusqu'au @Affichage.DateHeure(limite) : choisissez votre règlement avant.</p>
+        }
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <form asp-action="Paiement" method="post" class="carte p-4" autocomplete="off" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2"></div>
+                <input type="hidden" asp-for="ReservationId" />
+
+                <div class="choix-reglement mb-3" role="radiogroup" aria-label="Mode de règlement">
+                    <label class="form-check d-block">
+                        <input class="form-check-input" type="radio" asp-for="Mode" value="@ModeReglement.CarteEnLigne" data-mode-carte />
+                        <span class="fw-semibold">Carte bancaire</span>
+                        <span class="d-block small text-gris">Payez @Affichage.Prix(Model.SoldeRestant) maintenant : réservation confirmée immédiatement.</span>
+                    </label>
+                    <label class="form-check d-block">
+                        <input class="form-check-input" type="radio" asp-for="Mode" value="@ModeReglement.SurPlace" />
+                        <span class="fw-semibold">Régler à l'arrivée</span>
+                        <span class="d-block small text-gris">Votre réservation reste en attente jusqu'à sa confirmation par la réception.</span>
+                    </label>
+                </div>
+
+                <fieldset id="champs-carte">
+                    <div class="mention-simulation mb-3">
+                        <strong>Paiement simulé.</strong> Ce site est un projet pédagogique : aucune somme n'est débitée et les données
+                        de la carte ne sont pas enregistrées. Utilisez par exemple la carte de test <code>4242 4242 4242 4242</code>.
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Titulaire" class="form-label"></label>
+                        <input asp-for="Titulaire" class="form-control" autocomplete="cc-name" placeholder="Prénom Nom" />
+                        <span asp-validation-for="Titulaire" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="NumeroCarte" class="form-label"></label>
+                        <input asp-for="NumeroCarte" class="form-control" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456" maxlength="23" />
+                        <span asp-validation-for="NumeroCarte" class="text-danger small"></span>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label asp-for="Expiration" class="form-label"></label>
+                            <input asp-for="Expiration" class="form-control" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/AA" maxlength="7" />
+                            <span asp-validation-for="Expiration" class="text-danger small"></span>
+                        </div>
+                        <div class="col-6">
+                            <label asp-for="Cryptogramme" class="form-label"></label>
+                            <input asp-for="Cryptogramme" class="form-control" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4" />
+                            <span asp-validation-for="Cryptogramme" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <button type="submit" class="btn btn-primary w-100 py-2" id="bouton-paiement"
+                        data-texte-carte="Payer @Affichage.Prix(Model.SoldeRestant)" data-texte-place="Valider ma réservation">
+                    Payer @Affichage.Prix(Model.SoldeRestant)
+                </button>
+            </form>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="carte p-4">
+                <h2 class="h5 mb-3">@reservation.Chambre.TypeChambre.Nom · chambre @reservation.Chambre.Numero</h2>
+                <partial name="_ResumeSejour" model="reservation" />
+                <div class="total mt-4">
+                    <span class="fw-semibold">Total du séjour</span>
+                    <span class="montant">@Affichage.Prix(Model.PrixTotal)</span>
+                </div>
+                @if (dejaPaye > 0)
+                {
+                    <div class="d-flex justify-content-between text-gris small mt-2">
+                        <span>Déjà réglé ou en cours</span><span>− @Affichage.Prix(dejaPaye)</span>
+                    </div>
+                    <div class="d-flex justify-content-between fw-semibold mt-1">
+                        <span>Reste à payer</span><span>@Affichage.Prix(Model.SoldeRestant)</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        // Affiche les champs de la carte seulement pour le paiement en ligne et adapte le bouton.
+        (function () {
+            const champs = document.getElementById('champs-carte');
+            const bouton = document.getElementById('bouton-paiement');
+            const radios = document.querySelectorAll('input[name="Mode"]');
+            function maj() {
+                const carte = document.querySelector('input[name="Mode"]:checked')?.hasAttribute('data-mode-carte');
+                champs.hidden = !carte;
+                champs.disabled = !carte;
+                bouton.textContent = carte ? bouton.dataset.texteCarte : bouton.dataset.textePlace;
+            }
+            radios.forEach(r => r.addEventListener('change', maj));
+            maj();
+
+            // Groupe les chiffres du numéro de carte par 4 et ajoute la barre de la date d'expiration.
+            const numero = document.getElementById('NumeroCarte');
+            numero?.addEventListener('input', () => {
+                numero.value = numero.value.replace(/\D/g, '').slice(0, 19).replace(/(\d{4})(?=\d)/g, '$1 ');
+            });
+            const expiration = document.getElementById('Expiration');
+            expiration?.addEventListener('input', e => {
+                const chiffres = expiration.value.replace(/\D/g, '').slice(0, 4);
+                expiration.value = chiffres.length > 2 ? chiffres.slice(0, 2) + '/' + chiffres.slice(2) : chiffres;
+            });
+        })();
+    </script>
+}

@@ -1,0 +1,32 @@
+@model ChangerMotDePasseViewModel
+@{
+    ViewData["Title"] = "Changer mon mot de passe";
+}
+<div class="container py-5">
+    <div class="carte p-4 p-md-5 mx-auto formulaire-compte">
+        <h1 class="h3 mb-4">Changer mon mot de passe</h1>
+        <form asp-action="MotDePasse" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2"></div>
+            <div class="mb-3">
+                <label asp-for="AncienMotDePasse" class="form-label"></label>
+                <input asp-for="AncienMotDePasse" class="form-control" autocomplete="current-password" />
+                <span asp-validation-for="AncienMotDePasse" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="NouveauMotDePasse" class="form-label"></label>
+                <input asp-for="NouveauMotDePasse" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="NouveauMotDePasse" class="text-danger small"></span>
+            </div>
+            <div class="mb-4">
+                <label asp-for="Confirmation" class="form-label"></label>
+                <input asp-for="Confirmation" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="Confirmation" class="text-danger small"></span>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2">Modifier le mot de passe</button>
+        </form>
+        <a class="d-block text-center small mt-3" asp-action="Profil">← Retour au profil</a>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

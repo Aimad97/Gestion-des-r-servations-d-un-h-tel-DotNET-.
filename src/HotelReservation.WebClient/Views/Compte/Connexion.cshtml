@@ -1,0 +1,35 @@
+@model ConnexionViewModel
+@{
+    ViewData["Title"] = "Connexion";
+}
+<div class="container py-5">
+    <div class="carte p-4 p-md-5 mx-auto formulaire-compte">
+        <h1 class="h3 mb-1">Connexion</h1>
+        <p class="text-gris mb-4">Accédez à vos réservations, vos reçus et votre QR code d'arrivée.</p>
+        <form asp-action="Connexion" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2"></div>
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" autocomplete="username" autofocus />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="MotDePasse" class="form-label"></label>
+                <input asp-for="MotDePasse" class="form-control" autocomplete="current-password" />
+                <span asp-validation-for="MotDePasse" class="text-danger small"></span>
+            </div>
+            <div class="form-check mb-4">
+                <input asp-for="SeSouvenir" class="form-check-input" />
+                <label asp-for="SeSouvenir" class="form-check-label"></label>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2">Se connecter</button>
+        </form>
+        <p class="text-center mt-4 mb-0">
+            Pas encore de compte ? <a asp-action="Inscription" asp-route-returnUrl="@Model.ReturnUrl">Créer un compte</a>
+        </p>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

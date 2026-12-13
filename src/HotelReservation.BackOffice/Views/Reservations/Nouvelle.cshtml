@@ -1,0 +1,96 @@
+@model NouvelleReservationViewModel
+@{
+    ViewData["Title"] = "Nouvelle réservation";
+}
+<h1 class="h3 mb-3">Nouvelle réservation</h1>
+
+<form asp-action="Nouvelle" method="get" class="carte mb-3">
+    <input type="hidden" name="Rechercher" value="true" />
+    <div asp-validation-summary="All" class="alert alert-danger py-2 small" role="alert"></div>
+    <div class="row g-3 align-items-end">
+        <div class="col-md-6">
+            <label asp-for="ClientId" class="form-label"></label>
+            <div class="input-group">
+                <select asp-for="ClientId" asp-items="Model.Clients" class="form-select">
+                    <option value="">Choisir un client...</option>
+                </select>
+                <a asp-controller="Clients" asp-action="Creer" class="btn btn-outline-secondary">@Icone.Svg("plus") Nouveau client</a>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <label asp-for="DateDebut" class="form-label"></label>
+            <input asp-for="DateDebut" type="date" class="form-control" value="@Affichage.PourChampDate(Model.DateDebut)" />
+        </div>
+        <div class="col-6 col-md-3">
+            <label asp-for="DateFin" class="form-label"></label>
+            <input asp-for="DateFin" type="date" class="form-control" value="@Affichage.PourChampDate(Model.DateFin)" />
+        </div>
+        <div class="col-6 col-md-3">
+            <label asp-for="NombrePersonnes" class="form-label"></label>
+            <input asp-for="NombrePersonnes" class="form-control" min="1" max="20" />
+        </div>
+        <div class="col-6 col-md-3">
+            <label asp-for="TypeChambreId" class="form-label"></label>
+            <select asp-for="TypeChambreId" asp-items="Model.Types" class="form-select">
+                <option value="">Tous</option>
+            </select>
+        </div>
+        <div class="col-6 col-md-3">
+            <label asp-for="Tri" class="form-label"></label>
+            <select asp-for="Tri" class="form-select">
+                <option value="@TriChambres.PrixCroissant">Prix croissant</option>
+                <option value="@TriChambres.PrixDecroissant">Prix décroissant</option>
+                <option value="@TriChambres.CapaciteCroissante">Capacité croissante</option>
+                <option value="@TriChambres.CapaciteDecroissante">Capacité décroissante</option>
+                <option value="@TriChambres.Numero">Numéro</option>
+            </select>
+        </div>
+        <div class="col-6 col-md-3">
+            <button type="submit" class="btn btn-primary w-100">Chercher les chambres libres</button>
+        </div>
+    </div>
+</form>
+
+@if (Model.ChambresLibres is not null)
+{
+    <div class="carte">
+        <h2 class="h6">Chambres libres du @Affichage.Date(Model.DateDebut!.Value) au @Affichage.Date(Model.DateFin!.Value)</h2>
+        @if (Model.ChambresLibres.Count == 0)
+        {
+            <p class="text-muted mb-0">Aucune chambre libre ne correspond à ces critères.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead><tr><th>Chambre</th><th>Type</th><th>Capacité</th><th class="text-end">Prix / nuit</th><th class="text-end">Total (@Model.ChambresLibres[0].NombreNuits nuit(s))</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var libre in Model.ChambresLibres)
+                        {
+                            var c = libre.Chambre;
+                            <tr>
+                                <td class="fw-semibold">@c.Numero <span class="small text-muted">étage @c.Etage</span></td>
+                                <td>@c.TypeChambre.Nom</td>
+                                <td>@c.TypeChambre.Capacite pers.</td>
+                                <td class="text-end text-nowrap">@Affichage.Prix(c.TypeChambre.PrixParNuit)</td>
+                                <td class="text-end text-nowrap fw-semibold">@Affichage.Prix(libre.PrixTotal)</td>
+                                <td class="text-end">
+                                    <form asp-action="Creer" method="post">
+                                        <input type="hidden" name="ClientId" value="@Model.ClientId" />
+                                        <input type="hidden" name="DateDebut" value="@Affichage.PourChampDate(Model.DateDebut)" />
+                                        <input type="hidden" name="DateFin" value="@Affichage.PourChampDate(Model.DateFin)" />
+                                        <input type="hidden" name="NombrePersonnes" value="@Model.NombrePersonnes" />
+                                        <input type="hidden" name="TypeChambreId" value="@Model.TypeChambreId" />
+                                        <input type="hidden" name="Tri" value="@Model.Tri" />
+                                        <input type="hidden" name="ChambreId" value="@c.Id" />
+                                        <button type="submit" class="btn btn-sm btn-success">Réserver</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+}

@@ -1,0 +1,14 @@
+@model Reservation
+<div class="sejour">
+    <div class="date">
+        <div class="text-gris small">Arrivée</div>
+        <div class="jour">@Affichage.DateCourte(Model.DateDebut)</div>
+        <div class="text-gris small">@Model.DateDebut.Year</div>
+    </div>
+    <div class="fleche"><span>@Affichage.Nuits((Model.DateFin - Model.DateDebut).Days)</span></div>
+    <div class="date">
+        <div class="text-gris small">Départ</div>
+        <div class="jour">@Affichage.DateCourte(Model.DateFin)</div>
+        <div class="text-gris small">@Model.DateFin.Year</div>
+    </div>
+</div>

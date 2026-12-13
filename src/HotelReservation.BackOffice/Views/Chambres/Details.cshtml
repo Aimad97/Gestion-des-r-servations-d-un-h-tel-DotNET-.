@@ -1,0 +1,24 @@
+@model Chambre
+@{
+    ViewData["Title"] = $"Chambre {Model.Numero}";
+    var reservations = (List<Reservation>)ViewBag.Reservations;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Chambre @Model.Numero</h1>
+    @if (User.EstAdministrateur())
+    {
+        <a asp-action="Modifier" asp-route-id="@Model.Id" class="btn btn-outline-primary">Modifier</a>
+    }
+</div>
+<div class="carte mb-3">
+    <dl class="row mb-0">
+        <dt class="col-sm-3">Type</dt><dd class="col-sm-9">@Model.TypeChambre.Nom (@Model.TypeChambre.Capacite pers.)</dd>
+        <dt class="col-sm-3">Prix par nuit</dt><dd class="col-sm-9">@Affichage.Prix(Model.TypeChambre.PrixParNuit)</dd>
+        <dt class="col-sm-3">Étage</dt><dd class="col-sm-9">@Model.Etage</dd>
+        <dt class="col-sm-3">État</dt><dd class="col-sm-9">@(Model.EstDisponible ? "En service" : "Hors service")</dd>
+    </dl>
+</div>
+<div class="carte">
+    <h2 class="h6">Réservations de la chambre</h2>
+    <partial name="_TableauReservations" model="reservations" />
+</div>

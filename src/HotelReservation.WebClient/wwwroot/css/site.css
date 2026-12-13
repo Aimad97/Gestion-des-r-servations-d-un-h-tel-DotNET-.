@@ -1,31 +1,136 @@
-html {
-  font-size: 14px;
+/* Site client de l'hôtel : vert jardin + sable, titres en serif. */
+:root {
+  --jardin: #1f4d3f;
+  --jardin-fonce: #153a2f;
+  --jardin-clair: #e7f0ec;
+  --sable: #c8a46a;
+  --sable-clair: #f7f1e6;
+  --encre: #1d2421;
+  --gris: #6b736f;
+  --bord: #e3e6e4;
+  --rayon: 14px;
+  --bs-primary: #1f4d3f;
+  --bs-primary-rgb: 31, 77, 63;
+  --bs-link-color: #1f4d3f;
+  --bs-link-color-rgb: 31, 77, 63;
+  --bs-link-hover-color: #153a2f;
+  --bs-body-color: #1d2421;
 }
 
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
+html { font-size: 15px; position: relative; min-height: 100%; }
+@media (min-width: 768px) { html { font-size: 16px; } }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
+body { background: #fbfaf7; color: var(--encre); display: flex; flex-direction: column; min-height: 100vh; }
+main { flex: 1 0 auto; }
 
-html {
-  position: relative;
-  min-height: 100%;
-}
+h1, h2, h3, .titre-serif, .navbar-brand { font-family: Georgia, "Times New Roman", serif; letter-spacing: -.01em; }
 
-body {
-  margin-bottom: 60px;
+.btn-primary {
+  --bs-btn-bg: var(--jardin); --bs-btn-border-color: var(--jardin);
+  --bs-btn-hover-bg: var(--jardin-fonce); --bs-btn-hover-border-color: var(--jardin-fonce);
+  --bs-btn-active-bg: var(--jardin-fonce); --bs-btn-active-border-color: var(--jardin-fonce);
+  --bs-btn-disabled-bg: var(--jardin); --bs-btn-disabled-border-color: var(--jardin);
 }
+.btn-outline-primary {
+  --bs-btn-color: var(--jardin); --bs-btn-border-color: var(--jardin);
+  --bs-btn-hover-bg: var(--jardin); --bs-btn-hover-border-color: var(--jardin);
+  --bs-btn-active-bg: var(--jardin-fonce); --bs-btn-active-border-color: var(--jardin-fonce);
+}
+.btn-sable { background: var(--sable); border-color: var(--sable); color: #2a2216; font-weight: 600; }
+.btn-sable:hover, .btn-sable:focus { background: #b8925a; border-color: #b8925a; color: #1d160c; }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+.btn:focus-visible, .form-control:focus, .form-select:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 .2rem rgba(31, 77, 63, .25); border-color: #5c8a7b;
 }
+.form-check-input:checked { background-color: var(--jardin); border-color: var(--jardin); }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+/* En-tête */
+.entete { background: #fff; border-bottom: 1px solid var(--bord); }
+.entete .navbar-brand { color: var(--jardin); font-size: 1.35rem; font-weight: 700; }
+.entete .navbar-brand .logo {
+  display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%;
+  background: var(--jardin); color: var(--sable); font-size: 1rem; margin-right: .4rem; vertical-align: -.2rem;
 }
+.entete .nav-link { color: var(--encre); font-weight: 500; }
+.entete .nav-link:hover, .entete .nav-link.active { color: var(--jardin); }
+.entete .nav-link.active { box-shadow: inset 0 -2px 0 var(--sable); }
+
+/* Accueil */
+.bandeau-accueil {
+  background:
+    radial-gradient(ellipse at 85% 10%, rgba(200, 164, 106, .35), transparent 55%),
+    linear-gradient(135deg, var(--jardin-fonce), var(--jardin) 60%, #2f6b58);
+  color: #fff; padding: 4.5rem 0 7rem;
+}
+.bandeau-accueil h1 { font-size: clamp(2rem, 4.5vw, 3.2rem); max-width: 22ch; }
+.bandeau-accueil .lead { color: rgba(255, 255, 255, .82); max-width: 46ch; }
+.bandeau-accueil .surtitre { color: var(--sable); text-transform: uppercase; letter-spacing: .15em; font-size: .8rem; font-weight: 600; }
+.recherche-flottante { margin-top: -4.5rem; position: relative; z-index: 2; }
+
+.carte { background: #fff; border: 1px solid var(--bord); border-radius: var(--rayon); box-shadow: 0 6px 24px rgba(20, 40, 33, .06); }
+.carte-recherche { padding: 1.25rem 1.5rem; }
+.carte-recherche .form-label { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--gris); font-weight: 600; margin-bottom: .3rem; }
+
+.atout { display: flex; gap: .9rem; align-items: flex-start; }
+.atout .icone { flex: 0 0 2.6rem; height: 2.6rem; border-radius: 50%; display: grid; place-items: center; background: var(--jardin-clair); font-size: 1.2rem; }
+
+/* Types de chambres */
+.vignette {
+  aspect-ratio: 16 / 10; border-radius: var(--rayon) var(--rayon) 0 0; position: relative; overflow: hidden;
+  display: grid; place-items: center; color: rgba(255, 255, 255, .92);
+}
+.vignette img { width: 100%; height: 100%; object-fit: cover; }
+.vignette svg { width: 34%; height: auto; opacity: .9; }
+.vignette .etiquette {
+  position: absolute; left: .8rem; bottom: .8rem; background: rgba(255, 255, 255, .92); color: var(--encre);
+  border-radius: 999px; padding: .2rem .7rem; font-size: .8rem; font-weight: 600;
+}
+.carte-type { overflow: hidden; height: 100%; display: flex; flex-direction: column; transition: transform .15s ease, box-shadow .15s ease; }
+.carte-type:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(20, 40, 33, .1); }
+.carte-type .corps { padding: 1.1rem 1.25rem 1.25rem; display: flex; flex-direction: column; flex: 1; }
+.prix { font-family: Georgia, serif; font-size: 1.5rem; color: var(--jardin); font-weight: 700; }
+.prix small { font-family: system-ui, sans-serif; font-size: .85rem; color: var(--gris); font-weight: 400; }
+.caracteristiques { color: var(--gris); font-size: .9rem; }
+
+/* Résultats */
+.offre { display: grid; grid-template-columns: 220px 1fr auto; gap: 0; overflow: hidden; }
+.offre .vignette { border-radius: 0; aspect-ratio: auto; min-height: 100%; }
+.offre .contenu { padding: 1.1rem 1.4rem; }
+.offre .reserver { padding: 1.1rem 1.4rem; border-left: 1px dashed var(--bord); display: flex; flex-direction: column; justify-content: center; align-items: flex-end; min-width: 210px; }
+@media (max-width: 767.98px) {
+  .offre { grid-template-columns: 1fr; }
+  .offre .vignette { aspect-ratio: 16 / 8; }
+  .offre .reserver { border-left: 0; border-top: 1px dashed var(--bord); align-items: stretch; }
+}
+.reste { color: #a05a00; font-size: .85rem; font-weight: 600; }
+
+/* Récapitulatif, paiement, détails */
+.recap dt { color: var(--gris); font-weight: 500; }
+.recap dd { font-weight: 600; }
+.total { border-top: 1px solid var(--bord); padding-top: .8rem; display: flex; justify-content: space-between; align-items: baseline; }
+.total .montant { font-family: Georgia, serif; font-size: 1.6rem; color: var(--jardin); font-weight: 700; }
+.choix-reglement .form-check { border: 1px solid var(--bord); border-radius: 10px; padding: .9rem 1rem .9rem 2.6rem; margin-bottom: .6rem; cursor: pointer; }
+.choix-reglement .form-check:has(input:checked) { border-color: var(--jardin); background: var(--jardin-clair); }
+.mention-simulation { background: var(--sable-clair); border: 1px solid #ecdcbf; border-radius: 10px; padding: .7rem .9rem; font-size: .88rem; }
+.qr { background: #fff; border: 1px solid var(--bord); border-radius: 12px; padding: .6rem; width: 100%; max-width: 220px; image-rendering: pixelated; }
+
+.sejour { display: flex; align-items: center; gap: 1rem; }
+.sejour .date { text-align: center; }
+.sejour .date .jour { font-family: Georgia, serif; font-size: 1.25rem; font-weight: 700; }
+.sejour .fleche { flex: 1; border-top: 2px dotted var(--bord); position: relative; min-width: 2rem; }
+.sejour .fleche span { position: absolute; top: -.8rem; left: 50%; transform: translateX(-50%); background: #fff; padding: 0 .5rem; font-size: .8rem; color: var(--gris); white-space: nowrap; }
+
+.ligne-reservation { padding: 1rem 1.25rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+.ligne-reservation + .ligne-reservation { border-top: 1px solid var(--bord); }
+.ligne-reservation .pastille { width: 3.2rem; height: 3.2rem; border-radius: 12px; display: grid; place-items: center; color: #fff; font-weight: 700; font-family: Georgia, serif; flex: 0 0 auto; }
+
+.formulaire-compte { max-width: 460px; }
+
+/* Pied de page */
+.pied { background: var(--jardin-fonce); color: rgba(255, 255, 255, .78); padding: 2.2rem 0 1.4rem; margin-top: 3rem; font-size: .92rem; }
+.pied a { color: #fff; }
+.pied .nom { font-family: Georgia, serif; color: #fff; font-size: 1.2rem; }
+
+.page-titre { padding: 2rem 0 1rem; }
+.page-titre h1 { font-size: 2rem; }
+.text-gris { color: var(--gris) !important; }

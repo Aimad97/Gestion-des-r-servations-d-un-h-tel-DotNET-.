@@ -1,4 +1,8 @@
-﻿// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
-// for details on configuring this project to bundle and minify static web assets.
-
-// Write your JavaScript code.
+// Demande une confirmation avant les actions sensibles (annulation, suppression...).
+document.addEventListener('submit', function (evenement) {
+    var formulaire = evenement.target;
+    var message = formulaire.getAttribute('data-confirmer');
+    if (message && !window.confirm(message)) {
+        evenement.preventDefault();
+    }
+});

@@ -1,0 +1,191 @@
+From 662a6759b1ea8f896a9bb9c7be7ed957dddb870e Mon Sep 17 00:00:00 2001
+From: Aimad97 <55317940+Aimad97@users.noreply.github.com>
+Date: Thu, 10 Dec 2026 22:04:54 +0000
+Subject: [PATCH] =?UTF-8?q?MySQL=20:=20v=C3=A9rifier=20la=20base=20au=20d?=
+ =?UTF-8?q?=C3=A9marrage?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Une base hotel_reservation qui existait avant l'application (tables d'une autre
+forme, ex. colonne Reservations.PrixTotal obligatoire) faisait planter la création
+des données de démonstration. Le back office compare maintenant les tables MySQL
+au modèle EF Core après les migrations et s'arrête avec un message clair
+(différences trouvées, DROP DATABASE ou autre nom de base). Messages distincts
+pour un mot de passe refusé et pour des tables déjà existantes.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_012CoVJAEfxzgGB6V9fq6xgn
+---
+ README.md                                     | 10 +++
+ .../Infrastructure/InitialisationBase.cs      | 39 ++++++++--
+ .../Context/VerificationSchema.cs             | 71 +++++++++++++++++++
+ 3 files changed, 116 insertions(+), 4 deletions(-)
+ create mode 100644 src/HotelReservation.Data/Context/VerificationSchema.cs
+
+diff --git a/README.md b/README.md
+index bc1e017..da5ee02 100644
+--- a/README.md
++++ b/README.md
+@@ -76,6 +76,16 @@ dotnet user-secrets set "ConnectionStrings:HotelReservationDb" "Server=localhost
+ (même chose pour `src/HotelReservation.WebClient`). La base `hotel_reservation` est créée automatiquement au premier
+ démarrage du BackOffice : il suffit que le service MySQL soit lancé.
+ 
++**Si une base `hotel_reservation` existait déjà** sur votre PC (créée à la main ou par un autre projet), ses tables
++peuvent avoir une autre forme (par exemple une colonne `PrixTotal` dans `Reservations`). Le back office le détecte au démarrage
++et s'arrête avec un message qui liste les différences. Si cette ancienne base ne sert plus, supprimez-la dans MySQL Workbench :
++
++```sql
++DROP DATABASE `hotel_reservation`;
++```
++
++puis relancez le back office, qui recrée la base proprement. Sinon, mettez un autre nom de base dans `Database=...`.
++
+ ## Base de données
+ 
+ Le modèle EF Core suit le diagramme de classes : `Utilisateur`, `Client`, `TypeChambre`, `Chambre`, `Reservation`, `Paiement`, `Alerte`, et les énumérations `RoleUtilisateur`, `StatutReservation`, `ModePaiement`, `StatutPaiement` (stockées en texte).
+diff --git a/src/HotelReservation.BackOffice/Infrastructure/InitialisationBase.cs b/src/HotelReservation.BackOffice/Infrastructure/InitialisationBase.cs
+index 02a9af3..f9376a8 100644
+--- a/src/HotelReservation.BackOffice/Infrastructure/InitialisationBase.cs
++++ b/src/HotelReservation.BackOffice/Infrastructure/InitialisationBase.cs
+@@ -30,18 +30,35 @@ public static class InitialisationBase
+         var db = fournisseur.GetRequiredService<HotelDbContext>();
+         var options = configuration.GetSection(InitialisationOptions.Section).Get<InitialisationOptions>() ?? new();
+ 
++        var nomBase = db.Database.GetDbConnection().Database;
+         try
+         {
+             await db.Database.MigrateAsync();
+         }
+-        catch (Exception ex) when (ex is MySql.Data.MySqlClient.MySqlException || ex.InnerException is MySql.Data.MySqlClient.MySqlException)
++        catch (Exception ex) when (TrouverErreurMySql(ex) is { } erreur)
+         {
+-            logger.LogCritical(ex,
+-                "Connexion à MySQL impossible. Vérifiez que le service MySQL (MySQL80) est démarré, puis l'utilisateur et le mot de passe "
+-                + "de la chaîne « ConnectionStrings:HotelReservationDb » dans appsettings.json.");
++            logger.LogCritical(ex, "{Message}", erreur.Number switch
++            {
++                // 1050 : la table existe déjà, la base contient des tables créées en dehors de l'application.
++                1050 => MessageBaseIncompatible(nomBase, [erreur.Message]),
++                1045 => "MySQL refuse la connexion (utilisateur ou mot de passe incorrect). Corrigez « User » et « Password » dans "
++                        + "la chaîne « ConnectionStrings:HotelReservationDb » de appsettings.json.",
++                _ => $"Erreur MySQL {erreur.Number} : {erreur.Message}. Vérifiez que le service MySQL (MySQL80) est démarré, puis l'utilisateur "
++                     + "et le mot de passe de la chaîne « ConnectionStrings:HotelReservationDb » dans appsettings.json.",
++            });
+             throw;
+         }
+ 
++        // Une base créée avant l'application (à la main, par un script ou un autre projet) peut avoir des tables
++        // du même nom mais d'une autre forme : on s'arrête tout de suite avec un message clair plutôt qu'à la première insertion.
++        var problemes = await db.VerifierSchemaAsync();
++        if (problemes.Count > 0)
++        {
++            var message = MessageBaseIncompatible(nomBase, problemes);
++            logger.LogCritical("{Message}", message);
++            throw new InvalidOperationException(message);
++        }
++
+         if (!await db.Utilisateurs.AnyAsync())
+         {
+             if (string.IsNullOrWhiteSpace(options.AdminMotDePasse))
+@@ -63,6 +80,20 @@ public static class InitialisationBase
+         }
+     }
+ 
++    private static MySql.Data.MySqlClient.MySqlException? TrouverErreurMySql(Exception? ex)
++    {
++        for (; ex is not null; ex = ex.InnerException)
++            if (ex is MySql.Data.MySqlClient.MySqlException mysql)
++                return mysql;
++        return null;
++    }
++
++    private static string MessageBaseIncompatible(string nomBase, IEnumerable<string> problemes)
++        => $"La base MySQL « {nomBase} » ne correspond pas à l'application : {string.Join(" ; ", problemes)}. "
++           + "Elle existait sans doute déjà avant (créée à la main ou par un autre projet). "
++           + $"Si ses données ne servent pas, supprimez-la dans MySQL Workbench avec « DROP DATABASE `{nomBase}`; » puis relancez le back office, "
++           + "qui la recréera. Sinon, choisissez un autre nom (« Database=... ») dans la chaîne « ConnectionStrings:HotelReservationDb » de appsettings.json.";
++
+     private static async Task AjouterDonneesDemoAsync(IServiceProvider fournisseur)
+     {
+         var types = fournisseur.GetRequiredService<ITypeChambreService>();
+diff --git a/src/HotelReservation.Data/Context/VerificationSchema.cs b/src/HotelReservation.Data/Context/VerificationSchema.cs
+new file mode 100644
+index 0000000..eb17c97
+--- /dev/null
++++ b/src/HotelReservation.Data/Context/VerificationSchema.cs
+@@ -0,0 +1,71 @@
++using System.Data.Common;
++using Microsoft.EntityFrameworkCore;
++using Microsoft.EntityFrameworkCore.Metadata;
++
++namespace HotelReservation.Data.Context;
++
++/// <summary>
++/// Compare les tables de la base MySQL avec le modèle EF Core. Sert à repérer une base qui existait déjà
++/// sous le même nom (créée à la main ou par un autre projet) et dont les tables ne correspondent pas à l'application :
++/// colonne manquante, ou colonne en plus obligatoire et sans valeur par défaut (ex. « PrixTotal »).
++/// </summary>
++public static class VerificationSchema
++{
++    /// <summary>Liste des différences bloquantes, vide si la base correspond au modèle.</summary>
++    public static async Task<List<string>> VerifierSchemaAsync(this HotelDbContext db)
++    {
++        // Colonnes réelles de la base courante (noms comparés sans tenir compte des majuscules : MySQL sous Windows les met en minuscules).
++        var colonnes = new Dictionary<string, Dictionary<string, (bool Obligatoire, bool AValeurParDefaut)>>(StringComparer.OrdinalIgnoreCase);
++        var connexion = db.Database.GetDbConnection();
++        var ouverteIci = connexion.State != System.Data.ConnectionState.Open;
++        if (ouverteIci)
++            await connexion.OpenAsync();
++        try
++        {
++            await using DbCommand commande = connexion.CreateCommand();
++            commande.CommandText =
++                "SELECT TABLE_NAME, COLUMN_NAME, IS_NULLABLE, COLUMN_DEFAULT IS NOT NULL OR EXTRA LIKE '%auto_increment%' OR EXTRA LIKE '%GENERATED%' " +
++                "FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()";
++            await using var lecteur = await commande.ExecuteReaderAsync();
++            while (await lecteur.ReadAsync())
++            {
++                var table = lecteur.GetString(0);
++                if (!colonnes.TryGetValue(table, out var liste))
++                    colonnes[table] = liste = new(StringComparer.OrdinalIgnoreCase);
++                liste[lecteur.GetString(1)] = (lecteur.GetString(2) == "NO", Convert.ToInt64(lecteur.GetValue(3)) == 1);
++            }
++        }
++        finally
++        {
++            if (ouverteIci)
++                await connexion.CloseAsync();
++        }
++
++        var problemes = new List<string>();
++        foreach (var entite in db.Model.GetEntityTypes())
++        {
++            var nomTable = entite.GetTableName();
++            if (nomTable is null)
++                continue;
++            if (!colonnes.TryGetValue(nomTable, out var colonnesTable))
++            {
++                problemes.Add($"la table « {nomTable} » n'existe pas");
++                continue;
++            }
++
++            var table = StoreObjectIdentifier.Table(nomTable, entite.GetSchema());
++            var attendues = entite.GetProperties()
++                .Select(p => p.GetColumnName(table))
++                .OfType<string>()
++                .ToHashSet(StringComparer.OrdinalIgnoreCase);
++
++            foreach (var manquante in attendues.Where(c => !colonnesTable.ContainsKey(c)))
++                problemes.Add($"la colonne « {nomTable}.{manquante} » n'existe pas");
++
++            foreach (var (enTrop, infos) in colonnesTable)
++                if (!attendues.Contains(enTrop) && infos.Obligatoire && !infos.AValeurParDefaut)
++                    problemes.Add($"la colonne « {nomTable}.{enTrop} » ne fait pas partie de l'application et est obligatoire sans valeur par défaut");
++        }
++        return problemes;
++    }
++}
+-- 
+2.43.0
+

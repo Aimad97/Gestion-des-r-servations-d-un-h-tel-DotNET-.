@@ -1,0 +1,21 @@
+@model Reservation
+@{
+    var teinte = Affichage.Teinte(Model.Chambre.TypeChambre.Nom);
+    var paye = Model.Paiements.Where(p => p.Statut == StatutPaiement.Paye).Sum(p => p.Montant);
+    var total = Model.PrixParNuit * (Model.DateFin - Model.DateDebut).Days;
+}
+<div class="ligne-reservation">
+    <div class="pastille" style="background: hsl(@teinte 32% 38%);">@Model.Chambre.Numero</div>
+    <div class="flex-grow-1">
+        <div class="fw-semibold">@Model.Chambre.TypeChambre.Nom · du @Affichage.DateCourte(Model.DateDebut) au @Affichage.DateCourte(Model.DateFin) @Model.DateFin.Year</div>
+        <div class="small text-gris">
+            @Affichage.Numero(Model) · @Affichage.Nuits((Model.DateFin - Model.DateDebut).Days) · @Affichage.Prix(total)
+            @if (Model.Statut != StatutReservation.Annulee && paye < total)
+            {
+                <span>· reste @Affichage.Prix(total - paye)</span>
+            }
+        </div>
+    </div>
+    <div>@Affichage.Badge(Model.Statut)</div>
+    <a class="btn btn-outline-primary btn-sm" asp-controller="Reservations" asp-action="Details" asp-route-id="@Model.Id">Voir</a>
+</div>

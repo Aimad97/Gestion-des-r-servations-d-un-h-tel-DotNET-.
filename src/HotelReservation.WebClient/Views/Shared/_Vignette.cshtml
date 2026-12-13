@@ -1,0 +1,22 @@
+@model TypeChambre
+@{
+    var teinte = Affichage.Teinte(Model.Nom);
+    var etiquette = ViewData["Etiquette"] as string;
+}
+<div class="vignette" style="background: linear-gradient(135deg, hsl(@teinte 32% 34%), hsl(@((teinte + 40) % 360) 38% 52%));">
+    @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+    {
+        <img src="@Model.ImageUrl" alt="Chambre @Model.Nom" loading="lazy" />
+    }
+    else
+    {
+        <svg viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 34V6M4 26h56v8M60 26v-6a6 6 0 0 0-6-6H28v12" />
+            <rect x="9" y="15" width="13" height="8" rx="4" />
+        </svg>
+    }
+    @if (!string.IsNullOrEmpty(etiquette))
+    {
+        <span class="etiquette">@etiquette</span>
+    }
+</div>

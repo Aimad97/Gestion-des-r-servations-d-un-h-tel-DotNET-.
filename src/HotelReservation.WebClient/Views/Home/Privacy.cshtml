@@ -1,6 +1,28 @@
-﻿@{
-    ViewData["Title"] = "Privacy Policy";
+@using HotelReservation.Services.Options
+@using Microsoft.Extensions.Options
+@inject IOptions<HotelOptions> OptionsHotel
+@{
+    ViewData["Title"] = "Confidentialité";
+    var hotel = OptionsHotel.Value;
 }
-<h1>@ViewData["Title"]</h1>
-
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="container" style="max-width: 820px;">
+    <div class="page-titre">
+        <h1>Vos données personnelles</h1>
+    </div>
+    <div class="carte p-4 p-md-5">
+        <p>L'@hotel.Nom utilise vos données uniquement pour gérer vos réservations.</p>
+        <ul>
+            <li><strong>Données conservées</strong> : nom, prénom, adresse e-mail, téléphone (facultatif), réservations et paiements.</li>
+            <li><strong>Mot de passe</strong> : il n'est jamais enregistré en clair, seulement son empreinte (hachage BCrypt).</li>
+            <li><strong>Carte bancaire</strong> : le paiement en ligne de ce site est simulé ; le numéro de carte n'est pas enregistré.</li>
+            <li><strong>Cookies</strong> : un seul cookie technique sert à garder votre session ouverte, et un autre protège les formulaires.</li>
+        </ul>
+        <p class="mb-0">
+            Pour consulter, corriger ou supprimer vos données, modifiez votre profil ou écrivez-nous
+            @if (!string.IsNullOrEmpty(hotel.Email))
+            {
+                <text>à <a href="mailto:@hotel.Email">@hotel.Email</a></text>
+            }.
+        </p>
+    </div>
+</div>

@@ -1,0 +1,78 @@
+@model PaiementsIndexViewModel
+@{
+    ViewData["Title"] = "Paiements";
+    var retour = Context.Request.Path + Context.Request.QueryString;
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="h3 mb-0">Paiements</h1>
+    <a asp-action="Exporter" asp-route-du="@Affichage.PourChampDate(Model.Du)" asp-route-au="@Affichage.PourChampDate(Model.Au)" class="btn btn-outline-success">@Icone.Svg("telecharger") Exporter (Excel)</a>
+</div>
+<form method="get" class="carte mb-3 row g-2 align-items-end formulaire-filtres">
+    <div class="col-md-3">
+        <label asp-for="Statut" class="form-label">Statut</label>
+        <select asp-for="Statut" class="form-select" asp-items="Affichage.Options<StatutPaiement>(Libelles.De, Model.Statut)">
+            <option value="">Tous</option>
+        </select>
+    </div>
+    <div class="col-6 col-md-3">
+        <label asp-for="Du" class="form-label">Du</label>
+        <input asp-for="Du" type="date" class="form-control" value="@Affichage.PourChampDate(Model.Du)" />
+    </div>
+    <div class="col-6 col-md-3">
+        <label asp-for="Au" class="form-label">Au</label>
+        <input asp-for="Au" type="date" class="form-control" value="@Affichage.PourChampDate(Model.Au)" />
+    </div>
+    <div class="col-md-3">
+        <button type="submit" class="btn btn-primary">Filtrer</button>
+        <a asp-action="Index" class="btn btn-outline-secondary" title="Effacer les filtres" aria-label="Effacer les filtres">@Icone.Svg("fermer")</a>
+    </div>
+</form>
+<div class="carte">
+    <div class="d-flex justify-content-between small text-muted mb-2">
+        <span>@Model.Paiements.Count paiement(s)</span>
+        <span>Total encaissé (payé) : <strong class="text-body">@Affichage.Prix(Model.TotalEncaisse)</strong></span>
+    </div>
+    @if (Model.Paiements.Count == 0)
+    {
+        <p class="text-muted mb-0">Aucun paiement.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>N°</th><th>Date</th><th>Réservation</th><th>Client</th><th>Mode</th><th>Statut</th><th class="text-end">Montant</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var p in Model.Paiements)
+                    {
+                        <tr>
+                            <td>@p.Id</td>
+                            <td class="text-nowrap">@Affichage.DateHeure(p.DatePaiement)</td>
+                            <td><a asp-controller="Reservations" asp-action="Details" asp-route-id="@p.ReservationId">n°@p.ReservationId</a></td>
+                            <td>@p.Reservation.Client.Prenom @p.Reservation.Client.Nom</td>
+                            <td>@Libelles.De(p.ModePaiement)</td>
+                            <td>@Affichage.Badge(p.Statut)</td>
+                            <td class="text-end text-nowrap">@Affichage.Prix(p.Montant)</td>
+                            <td class="text-end text-nowrap">
+                                @if (p.Statut is StatutPaiement.Paye or StatutPaiement.Rembourse)
+                                {
+                                    <a asp-action="Recu" asp-route-id="@p.Id" class="btn btn-sm btn-outline-secondary">Reçu PDF</a>
+                                }
+                                @if (p.Statut == StatutPaiement.EnAttente)
+                                {
+                                    <form asp-action="Valider" asp-route-id="@p.Id" method="post" class="d-inline">
+                                        <input type="hidden" name="retour" value="@retour" />
+                                        <button class="btn btn-sm btn-outline-success">Valider</button>
+                                    </form>
+                                    <form asp-action="Echec" asp-route-id="@p.Id" method="post" class="d-inline">
+                                        <input type="hidden" name="retour" value="@retour" />
+                                        <button class="btn btn-sm btn-outline-danger">Échec</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

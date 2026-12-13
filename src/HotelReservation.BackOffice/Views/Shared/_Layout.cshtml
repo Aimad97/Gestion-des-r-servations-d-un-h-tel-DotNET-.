@@ -1,47 +1,127 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+@using HotelReservation.Services.Interfaces
+@using HotelReservation.Services.Options
+@using Microsoft.Extensions.Options
+@inject IAlerteService AlertesService
+@inject IOptions<HotelOptions> Hotel
+@{
+    var connecte = User.Identity?.IsAuthenticated == true;
+    var admin = User.EstAdministrateur();
+    var alertesNonLues = connecte ? await AlertesService.CompterNonLuesAsync() : 0;
+    var controleur = ViewContext.RouteData.Values["controller"]?.ToString();
+    var surReception = controleur == "Reservations" && ViewContext.RouteData.Values["action"]?.ToString() == "Reception";
+    string Actif(string nom) => controleur == nom && !surReception ? "active" : string.Empty;
+}
+<!DOCTYPE html>
+<html lang="fr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - HotelReservation.BackOffice</title>
+    <title>@ViewData["Title"] - Back office hôtel</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/HotelReservation.BackOffice.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">HotelReservation.BackOffice</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
+@if (connecte)
+{
+    <aside class="menu-lateral offcanvas-lg offcanvas-start" tabindex="-1" id="menu" aria-label="Menu principal">
+        <div class="menu-contenu">
+            <a class="marque" asp-controller="Home" asp-action="Index">
+                <span class="marque-logo">@Icone.Svg("hotel")</span>
+                <span><strong>@Hotel.Value.Nom</strong><small>Back office</small></span>
+            </a>
+            <nav>
+                <a class="menu-lien @Actif("Home")" asp-controller="Home" asp-action="Index">@Icone.Svg("accueil") Tableau de bord</a>
+                <a class="menu-lien @Actif("Reservations")" asp-controller="Reservations" asp-action="Index">@Icone.Svg("calendrier") Réservations</a>
+                <a class="menu-lien @(surReception ? "active" : "")" asp-controller="Reservations" asp-action="Reception">@Icone.Svg("reception") Réception</a>
+                <a class="menu-lien @Actif("Clients")" asp-controller="Clients" asp-action="Index">@Icone.Svg("clients") Clients</a>
+                <a class="menu-lien @Actif("Paiements")" asp-controller="Paiements" asp-action="Index">@Icone.Svg("paiement") Paiements</a>
+                <a class="menu-lien @Actif("Alertes")" asp-controller="Alertes" asp-action="Index">
+                    @Icone.Svg("cloche") Alertes
+                    @if (alertesNonLues > 0)
+                    {
+                        <span class="compteur">@alertesNonLues</span>
+                    }
+                </a>
+                <div class="menu-groupe">Hôtel</div>
+                <a class="menu-lien @Actif("Chambres")" asp-controller="Chambres" asp-action="Index">@Icone.Svg("lit") Chambres</a>
+                <a class="menu-lien @Actif("TypesChambre")" asp-controller="TypesChambre" asp-action="Index">@Icone.Svg("types") Types de chambres</a>
+                @if (admin)
+                {
+                    <a class="menu-lien @Actif("Utilisateurs")" asp-controller="Utilisateurs" asp-action="Index">@Icone.Svg("personnel") Personnel</a>
+                }
+            </nav>
+            <div class="menu-aide">
+                Un client est au guichet ?
+                <a asp-controller="Reservations" asp-action="Nouvelle" class="btn btn-primary">@Icone.Svg("plus") Réserver</a>
             </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+        </div>
+    </aside>
+
+    <div class="page">
+        <header class="barre-haut">
+            <button class="bouton-rond d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#menu" aria-controls="menu" aria-label="Ouvrir le menu">@Icone.Svg("menu")</button>
+            <form class="barre-recherche" asp-controller="Reservations" asp-action="Index" method="get" role="search">
+                @Icone.Svg("recherche")
+                <input name="Recherche" class="form-control" placeholder="Client, chambre ou n° de réservation" aria-label="Rechercher une réservation" />
+            </form>
+            <a class="bouton-rond" asp-controller="Alertes" asp-action="Index" aria-label="Alertes : @alertesNonLues non lue(s)">
+                @Icone.Svg("cloche")
+                @if (alertesNonLues > 0)
+                {
+                    <span class="compteur">@alertesNonLues</span>
+                }
+            </a>
+            <div class="dropdown">
+                <button class="compte" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Mon compte">
+                    <span class="avatar">@Affichage.Initiales(User.Identity!.Name)</span>
+                    <span class="d-none d-md-block"><strong>@User.Identity.Name</strong><small>@(admin ? "Administrateur" : "Réceptionniste")</small></span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" asp-controller="Compte" asp-action="MotDePasse">@Icone.Svg("cle") Changer mon mot de passe</a></li>
+                    <li>
+                        <form asp-controller="Compte" asp-action="Deconnexion" method="post">
+                            <button type="submit" class="dropdown-item">@Icone.Svg("depart") Se déconnecter</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </header>
+
+        <main>
+            <partial name="_Messages" />
             @RenderBody()
         </main>
+        <footer class="pied">&copy; @DateTime.Now.Year @Hotel.Value.Nom · Gestion des réservations</footer>
     </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - HotelReservation.BackOffice - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+}
+else
+{
+    <div class="connexion">
+        <div class="connexion-accueil">
+            <div class="marque">
+                <span class="marque-logo">@Icone.Svg("hotel")</span>
+                <span><strong>@Hotel.Value.Nom</strong><small>Back office</small></span>
+            </div>
+            <div class="facade" aria-hidden="true">
+                @foreach (var fenetre in "a..d.a....a..a.d.d..a...a..ad..a")
+                {
+                    <i class="@(fenetre == 'a' ? "allumee" : fenetre == 'd' ? "douce" : "")"></i>
+                }
+            </div>
+            <div>
+                <p class="titre">Toute la réception au même endroit</p>
+                <p class="texte">Réservations, arrivées, départs, paiements et chambres de l'hôtel.</p>
+            </div>
         </div>
-    </footer>
+        <div class="connexion-formulaire">
+            <main>
+                <partial name="_Messages" />
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+}
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

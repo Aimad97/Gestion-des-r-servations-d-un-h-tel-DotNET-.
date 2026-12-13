@@ -1,0 +1,36 @@
+@model List<Utilisateur>
+@{
+    ViewData["Title"] = "Personnel";
+    var moi = User.IdUtilisateur();
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Comptes du personnel</h1>
+    <a asp-action="Creer" class="btn btn-primary">@Icone.Svg("plus") Nouveau compte</a>
+</div>
+<div class="carte">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var u in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold"><div class="personne"><span class="avatar" aria-hidden="true">@Affichage.Initiales($"{u.Prenom} {u.Nom}")</span><span>@u.Nom @u.Prenom @(u.Id == moi ? "(vous)" : "")</span></div></td>
+                        <td>@u.Email</td>
+                        <td>@Affichage.Badge(u.Role)</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Modifier" asp-route-id="@u.Id" class="btn btn-sm btn-outline-primary">Modifier</a>
+                            <a asp-action="MotDePasse" asp-route-id="@u.Id" class="btn btn-sm btn-outline-secondary">Mot de passe</a>
+                            @if (u.Id != moi)
+                            {
+                                <form asp-action="Supprimer" asp-route-id="@u.Id" method="post" class="d-inline" data-confirmer="Supprimer le compte de @u.Prenom @u.Nom ?">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

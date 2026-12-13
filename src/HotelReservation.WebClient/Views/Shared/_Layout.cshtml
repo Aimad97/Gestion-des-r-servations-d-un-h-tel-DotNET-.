@@ -1,45 +1,120 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+@using HotelReservation.Services.Options
+@using Microsoft.Extensions.Options
+@inject IOptions<HotelOptions> OptionsHotel
+@{
+    var hotel = OptionsHotel.Value;
+    var connecte = User.Identity?.IsAuthenticated == true;
+    var controleur = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    string Actif(string c, string? a = null) => controleur == c && (a is null || action == a) ? "active" : string.Empty;
+}
+<!DOCTYPE html>
+<html lang="fr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - HotelReservation.WebClient</title>
+    <title>@ViewData["Title"] - @hotel.Nom</title>
+    <meta name="description" content="Réservez votre chambre en ligne à l'@hotel.Nom : disponibilités en temps réel, paiement sécurisé, confirmation immédiate." />
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/HotelReservation.WebClient.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">HotelReservation.WebClient</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+    <header class="entete">
+        <nav class="navbar navbar-expand-lg py-2">
+            <div class="container">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index"><span class="logo" aria-hidden="true">✦</span>@hotel.Nom</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
+                        aria-controls="menu" aria-expanded="false" aria-label="Afficher le menu">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
+                <div class="collapse navbar-collapse" id="menu">
+                    <ul class="navbar-nav me-auto ms-lg-4">
+                        <li class="nav-item"><a class="nav-link @Actif("Home", "Index")" asp-controller="Home" asp-action="Index">Accueil</a></li>
+                        <li class="nav-item"><a class="nav-link @Actif("Chambres", "Index")" asp-controller="Chambres" asp-action="Index">Nos chambres</a></li>
+                        <li class="nav-item"><a class="nav-link @Actif("Chambres", "Recherche")" asp-controller="Chambres" asp-action="Recherche">Disponibilités</a></li>
+                        @if (connecte)
+                        {
+                            <li class="nav-item"><a class="nav-link @Actif("Reservations")" asp-controller="Reservations" asp-action="Index">Mes réservations</a></li>
+                        }
+                    </ul>
+                    <ul class="navbar-nav align-items-lg-center gap-lg-2">
+                        @if (connecte)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle @Actif("Compte")" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    👤 @User.Identity!.Name
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" asp-controller="Reservations" asp-action="Index">Mes réservations</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Compte" asp-action="Profil">Mon profil</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Compte" asp-action="MotDePasse">Changer mon mot de passe</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <form asp-controller="Compte" asp-action="Deconnexion" method="post">
+                                            <button type="submit" class="dropdown-item">Se déconnecter</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link @Actif("Compte", "Connexion")" asp-controller="Compte" asp-action="Connexion">Se connecter</a></li>
+                            <li class="nav-item"><a class="btn btn-primary btn-sm px-3" asp-controller="Compte" asp-action="Inscription">Créer un compte</a></li>
+                        }
                     </ul>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
+    <main role="main">
+        @if (TempData[Messages.Succes] is string succes)
+        {
+            <div class="container mt-3">
+                <div class="alert alert-success alert-dismissible fade show mb-0" role="status">
+                    @succes
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                </div>
+            </div>
+        }
+        @if (TempData[Messages.Erreur] is string erreur)
+        {
+            <div class="container mt-3">
+                <div class="alert alert-danger alert-dismissible fade show mb-0" role="alert">
+                    @erreur
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                </div>
+            </div>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="pied">
         <div class="container">
-            &copy; 2026 - HotelReservation.WebClient - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            <div class="row g-4">
+                <div class="col-md-5">
+                    <div class="nom mb-1">@hotel.Nom</div>
+                    <div>@hotel.Adresse</div>
+                </div>
+                <div class="col-md-4">
+                    @if (!string.IsNullOrEmpty(hotel.Telephone))
+                    {
+                        <div>Tél. <a href="tel:@hotel.Telephone.Replace(" ", "")">@hotel.Telephone</a></div>
+                    }
+                    @if (!string.IsNullOrEmpty(hotel.Email))
+                    {
+                        <div><a href="mailto:@hotel.Email">@hotel.Email</a></div>
+                    }
+                </div>
+                <div class="col-md-3 text-md-end">
+                    <div><a asp-controller="Chambres" asp-action="Recherche">Réserver une chambre</a></div>
+                    <div><a asp-controller="Home" asp-action="Privacy">Vos données personnelles</a></div>
+                </div>
+            </div>
+            <div class="small mt-4 opacity-75">&copy; @DateTime.Now.Year @hotel.Nom. Annulation gratuite en ligne jusqu'à la veille de l'arrivée.</div>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

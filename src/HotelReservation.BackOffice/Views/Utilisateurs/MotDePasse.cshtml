@@ -1,0 +1,19 @@
+@model ReinitialiserMotDePasseViewModel
+@{
+    ViewData["Title"] = $"Nouveau mot de passe pour {Model.NomComplet}";
+}
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+<div class="carte col-lg-6">
+    <form asp-action="MotDePasse" asp-route-id="@Model.Id" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+        <input type="hidden" asp-for="NomComplet" />
+        <div class="mb-3">
+            <label asp-for="NouveauMotDePasse" class="form-label"></label>
+            <input asp-for="NouveauMotDePasse" class="form-control" autocomplete="new-password" />
+            <div class="form-text">Au moins 8 caractères, dont une lettre et un chiffre. Communiquez-le à la personne pour qu'elle le change.</div>
+            <span asp-validation-for="NouveauMotDePasse" class="text-danger small"></span>
+        </div>
+        <button type="submit" class="btn btn-primary">Enregistrer</button>
+        <a asp-action="Index" class="btn btn-link">Annuler</a>
+    </form>
+</div>

@@ -1,8 +1,78 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model AccueilViewModel
+@{
+    ViewData["Title"] = "Réservation en ligne";
 }
+<section class="bandeau-accueil">
+    <div class="container">
+        <div class="surtitre mb-2">Réservation en ligne</div>
+        <h1 class="mb-3">Un séjour au calme, réservé en quelques clics</h1>
+        <p class="lead mb-0">Choisissez vos dates, comparez nos chambres et recevez votre confirmation avec son QR code dès le paiement.</p>
+    </div>
+</section>
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="container">
+    <div class="recherche-flottante">
+        <partial name="_FormulaireRecherche" model="Model.Recherche" />
+    </div>
+
+    <div class="row g-4 my-4">
+        <div class="col-md-4">
+            <div class="atout">
+                <div class="icone" aria-hidden="true">📅</div>
+                <div><strong>Disponibilités en temps réel</strong><div class="text-gris small">Seules les chambres réellement libres sur vos dates sont proposées.</div></div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="atout">
+                <div class="icone" aria-hidden="true">🔒</div>
+                <div><strong>Confirmation immédiate</strong><div class="text-gris small">Payez en ligne : bon de réservation PDF et QR code envoyés aussitôt.</div></div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="atout">
+                <div class="icone" aria-hidden="true">↩️</div>
+                <div><strong>Annulation gratuite</strong><div class="text-gris small">Annulez depuis votre espace jusqu'à la veille de l'arrivée, remboursement intégral.</div></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-end mt-5 mb-3">
+        <div>
+            <h2 class="h3 mb-0">Nos chambres</h2>
+            <div class="text-gris">Du confort simple à la suite avec vue.</div>
+        </div>
+        <a asp-controller="Chambres" asp-action="Index" class="d-none d-sm-inline">Tout voir →</a>
+    </div>
+
+    @if (Model.Types.Count == 0)
+    {
+        <div class="carte p-4 text-center text-gris">Les chambres seront bientôt présentées ici.</div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var type in Model.Types)
+            {
+                var etiquette = new ViewDataDictionary(ViewData) { ["Etiquette"] = $"Jusqu’à {Affichage.Personnes(type.Capacite)}" };
+                <div class="col-sm-6 col-lg-3">
+                    <div class="carte carte-type">
+                        <partial name="_Vignette" model="type" view-data="etiquette" />
+                        <div class="corps">
+                            <h3 class="h5 mb-1">@type.Nom</h3>
+                            <p class="caracteristiques mb-3">@type.Description</p>
+                            <div class="mt-auto d-flex justify-content-between align-items-end">
+                                <div class="prix">@Affichage.PrixCourt(type.PrixParNuit) <small>/ nuit</small></div>
+                                <a class="btn btn-outline-primary btn-sm"
+                                   asp-controller="Chambres" asp-action="Recherche"
+                                   asp-route-typeChambreId="@type.Id"
+                                   asp-route-arrivee="@Affichage.PourChampDate(Model.Recherche.Arrivee)"
+                                   asp-route-depart="@Affichage.PourChampDate(Model.Recherche.Depart)"
+                                   asp-route-personnes="@Math.Min(type.Capacite, 2)">Disponibilités</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
 </div>

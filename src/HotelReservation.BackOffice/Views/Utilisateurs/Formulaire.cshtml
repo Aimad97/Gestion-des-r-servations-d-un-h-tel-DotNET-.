@@ -1,0 +1,49 @@
+@model UtilisateurFormulaire
+@{
+    var creation = Model.Id == 0;
+    ViewData["Title"] = creation ? "Nouveau compte" : $"Modifier le compte de {Model.Prenom} {Model.Nom}";
+}
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+<div class="carte col-lg-8">
+    <form asp-action="@(creation ? "Creer" : "Modifier")" asp-route-id="@(creation ? null : Model.Id)" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Nom" class="form-label"></label>
+                <input asp-for="Nom" class="form-control" />
+                <span asp-validation-for="Nom" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Prenom" class="form-label"></label>
+                <input asp-for="Prenom" class="form-control" />
+                <span asp-validation-for="Prenom" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" autocomplete="off" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Role" class="form-label"></label>
+                <select asp-for="Role" class="form-select" asp-items="Affichage.Options<RoleUtilisateur>(Libelles.De, Model.Role)"></select>
+                <div class="form-text">Le réceptionniste gère les réservations, clients et paiements ; l'administrateur gère aussi les chambres et le personnel.</div>
+            </div>
+            @if (creation)
+            {
+                <div class="col-md-6">
+                    <label asp-for="MotDePasse" class="form-label"></label>
+                    <input asp-for="MotDePasse" class="form-control" autocomplete="new-password" />
+                    <div class="form-text">Au moins 8 caractères, dont une lettre et un chiffre.</div>
+                    <span asp-validation-for="MotDePasse" class="text-danger small"></span>
+                </div>
+            }
+        </div>
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+            <a asp-action="Index" class="btn btn-link">Annuler</a>
+        </div>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

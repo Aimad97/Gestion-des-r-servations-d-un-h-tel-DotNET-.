@@ -1,0 +1,125 @@
+@model DetailsReservationViewModel
+@{
+    var r = Model.Reservation;
+    ViewData["Title"] = $"Réservation {Affichage.Numero(r)}";
+}
+<div class="container" style="max-width: 1040px;">
+    <div class="page-titre d-flex justify-content-between align-items-end flex-wrap gap-2">
+        <div>
+            <a class="small" asp-action="Index">← Mes réservations</a>
+            <h1 class="mt-1 mb-0">Réservation @Affichage.Numero(r)</h1>
+        </div>
+        <div class="fs-5">@Affichage.Badge(r.Statut)</div>
+    </div>
+
+    @switch (r.Statut)
+    {
+        case StatutReservation.EnAttente:
+            <div class="alert alert-warning">
+                Votre chambre est bloquée. La réservation sera confirmée dès le règlement
+                @(Model.PeutPayer ? "en ligne ou par la réception." : "validé par la réception.")
+                @if (r.ExpireLe is DateTime limite)
+                {
+                    <strong>Choisissez votre règlement avant le @Affichage.DateHeure(limite), sinon la chambre sera libérée.</strong>
+                }
+            </div>
+            break;
+        case StatutReservation.Confirmee:
+            <div class="alert alert-success">Réservation confirmée. Présentez le QR code ou le bon de réservation à la réception à votre arrivée.</div>
+            break;
+        case StatutReservation.Annulee:
+            <div class="alert alert-secondary">Cette réservation a été annulée.</div>
+            break;
+    }
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="carte p-4 mb-4">
+                <h2 class="h5 mb-3">@r.Chambre.TypeChambre.Nom · chambre @r.Chambre.Numero (étage @r.Chambre.Etage)</h2>
+                <partial name="_ResumeSejour" model="r" />
+                <dl class="row recap mt-4 mb-0">
+                    <dt class="col-sm-5">Réservée le</dt>
+                    <dd class="col-sm-7">@Affichage.DateHeure(r.DateCreation)</dd>
+                    <dt class="col-sm-5">Prix par nuit</dt>
+                    <dd class="col-sm-7">@Affichage.Prix(r.PrixParNuit)</dd>
+                    <dt class="col-sm-5">Total du séjour (@Affichage.Nuits(Model.NombreNuits))</dt>
+                    <dd class="col-sm-7">@Affichage.Prix(Model.PrixTotal)</dd>
+                    @if (r.Statut != StatutReservation.Annulee)
+                    {
+                        <dt class="col-sm-5">Reste à payer</dt>
+                        <dd class="col-sm-7">@(Model.SoldeRestant > 0 ? Affichage.Prix(Model.SoldeRestant) : "Rien, tout est réglé ✔")</dd>
+                    }
+                </dl>
+            </div>
+
+            <div class="carte p-4">
+                <h2 class="h5 mb-3">Paiements</h2>
+                @if (r.Paiements.Count == 0)
+                {
+                    <p class="text-gris mb-0">Aucun paiement pour l'instant.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr><th>Date</th><th>Mode</th><th class="text-end">Montant</th><th>Statut</th><th></th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var p in r.Paiements.OrderByDescending(p => p.DatePaiement))
+                                {
+                                    <tr>
+                                        <td>@Affichage.DateHeure(p.DatePaiement)</td>
+                                        <td>@Libelles.De(p.ModePaiement)</td>
+                                        <td class="text-end">@Affichage.Prix(p.Montant)</td>
+                                        <td>@Affichage.Badge(p.Statut)</td>
+                                        <td class="text-end">
+                                            @if (p.Statut is StatutPaiement.Paye or StatutPaiement.Rembourse)
+                                            {
+                                                <a asp-action="Recu" asp-route-id="@r.Id" asp-route-paiementId="@p.Id" class="small">Reçu PDF</a>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            @if (Model.PeutTelechargerBon && !string.IsNullOrEmpty(r.QrCodeData))
+            {
+                <div class="carte p-4 mb-4 text-center">
+                    <h2 class="h6 mb-3">Votre QR code d'arrivée</h2>
+                    <img class="qr mb-3" src="@Url.Action("QrCode", new { id = r.Id })" alt="QR code de la réservation @Affichage.Numero(r)" />
+                    <a class="btn btn-primary w-100" asp-action="Bon" asp-route-id="@r.Id">Télécharger le bon (PDF)</a>
+                </div>
+            }
+            <div class="carte p-4">
+                <h2 class="h6 mb-3">Actions</h2>
+                @if (Model.PeutPayer)
+                {
+                    <a class="btn btn-sable w-100 mb-2" asp-action="Paiement" asp-route-id="@r.Id">Payer @Affichage.Prix(Model.SoldeRestant) en ligne</a>
+                }
+                @if (Model.PeutAnnuler)
+                {
+                    <form asp-action="Annuler" asp-route-id="@r.Id" method="post"
+                          onsubmit="return confirm('Annuler cette réservation ? Les montants payés vous seront remboursés.');">
+                        <button type="submit" class="btn btn-outline-danger w-100">Annuler la réservation</button>
+                    </form>
+                    <p class="small text-gris mt-2 mb-0">Annulation gratuite jusqu'au @Affichage.Date(r.DateDebut.AddDays(-1)) inclus.</p>
+                }
+                else if (r.Statut is StatutReservation.EnAttente or StatutReservation.Confirmee)
+                {
+                    <p class="small text-gris mb-0">Le séjour a commencé : pour toute modification, contactez la réception.</p>
+                }
+                @if (!Model.PeutPayer && !Model.PeutAnnuler && r.Statut is StatutReservation.Annulee or StatutReservation.Terminee)
+                {
+                    <a class="btn btn-outline-primary w-100" asp-controller="Chambres" asp-action="Recherche">Réserver un nouveau séjour</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

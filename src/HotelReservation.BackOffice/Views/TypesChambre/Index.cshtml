@@ -1,0 +1,51 @@
+@model List<TypeChambreLigne>
+@{
+    ViewData["Title"] = "Types de chambres";
+    var admin = User.EstAdministrateur();
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Types de chambres</h1>
+    @if (admin)
+    {
+        <a asp-action="Creer" class="btn btn-primary">@Icone.Svg("plus") Nouveau type</a>
+    }
+</div>
+<div class="carte">
+    @if (Model.Count == 0)
+    {
+        <p class="text-muted mb-0">Aucun type de chambre. @(admin ? "Commencez par en créer un." : "")</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr><th>Nom</th><th>Description</th><th class="text-end">Prix / nuit</th><th class="text-end">Capacité</th><th class="text-end">Chambres</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var ligne in Model)
+                    {
+                        var t = ligne.Type;
+                        <tr>
+                            <td class="fw-semibold">@t.Nom</td>
+                            <td class="small text-muted">@t.Description</td>
+                            <td class="text-end text-nowrap">@Affichage.Prix(t.PrixParNuit)</td>
+                            <td class="text-end">@t.Capacite pers.</td>
+                            <td class="text-end"><a asp-controller="Chambres" asp-action="Index" asp-route-typeChambreId="@t.Id">@ligne.NombreChambres</a></td>
+                            <td class="text-end text-nowrap">
+                                @if (admin)
+                                {
+                                    <a asp-action="Modifier" asp-route-id="@t.Id" class="btn btn-sm btn-outline-primary">Modifier</a>
+                                    <form asp-action="Supprimer" asp-route-id="@t.Id" method="post" class="d-inline" data-confirmer="Supprimer le type « @t.Nom » ?">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" disabled="@(ligne.NombreChambres > 0)"
+                                                title="@(ligne.NombreChambres > 0 ? "Utilisé par des chambres" : null)">Supprimer</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

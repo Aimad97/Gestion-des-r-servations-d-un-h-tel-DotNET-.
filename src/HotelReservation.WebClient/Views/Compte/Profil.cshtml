@@ -1,0 +1,42 @@
+@model ProfilViewModel
+@{
+    ViewData["Title"] = "Mon profil";
+}
+<div class="container py-5">
+    <div class="carte p-4 p-md-5 mx-auto" style="max-width: 600px;">
+        <h1 class="h3 mb-1">Mon profil</h1>
+        <p class="text-gris mb-4">Client depuis le @Affichage.Date(Model.DateInscription). Ces coordonnées servent pour vos confirmations par e-mail.</p>
+        <form asp-action="Profil" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2"></div>
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <label asp-for="Prenom" class="form-label"></label>
+                    <input asp-for="Prenom" class="form-control" autocomplete="given-name" />
+                    <span asp-validation-for="Prenom" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="Nom" class="form-label"></label>
+                    <input asp-for="Nom" class="form-control" autocomplete="family-name" />
+                    <span asp-validation-for="Nom" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-7">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" autocomplete="email" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-5">
+                    <label asp-for="Telephone" class="form-label"></label>
+                    <input asp-for="Telephone" class="form-control" autocomplete="tel" />
+                    <span asp-validation-for="Telephone" class="text-danger small"></span>
+                </div>
+            </div>
+            <div class="d-flex gap-2 mt-4 flex-wrap">
+                <button type="submit" class="btn btn-primary px-4">Enregistrer</button>
+                <a class="btn btn-outline-primary" asp-action="MotDePasse">Changer mon mot de passe</a>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

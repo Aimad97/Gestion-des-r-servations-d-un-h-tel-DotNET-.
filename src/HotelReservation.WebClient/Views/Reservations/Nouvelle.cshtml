@@ -1,0 +1,78 @@
+@model NouvelleReservationViewModel
+@{
+    ViewData["Title"] = "Votre réservation";
+    var type = Model.Type!;
+}
+<div class="container" style="max-width: 980px;">
+    <div class="page-titre">
+        <div class="text-gris small mb-1">Étape 1 sur 2</div>
+        <h1>Vérifiez votre séjour</h1>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="carte overflow-hidden">
+                <partial name="_Vignette" model="type" view-data='new ViewDataDictionary(ViewData) { ["Etiquette"] = type.Nom }' />
+                <div class="p-4">
+                    <div class="sejour mb-4">
+                        <div class="date">
+                            <div class="text-gris small">Arrivée</div>
+                            <div class="jour">@Affichage.DateCourte(Model.Arrivee!.Value)</div>
+                            <div class="text-gris small">à partir de 14 h</div>
+                        </div>
+                        <div class="fleche"><span>@Affichage.Nuits(Model.NombreNuits)</span></div>
+                        <div class="date">
+                            <div class="text-gris small">Départ</div>
+                            <div class="jour">@Affichage.DateCourte(Model.Depart!.Value)</div>
+                            <div class="text-gris small">avant 11 h</div>
+                        </div>
+                    </div>
+                    <dl class="row recap mb-0">
+                        <dt class="col-5">Chambre</dt>
+                        <dd class="col-7">@type.Nom</dd>
+                        <dt class="col-5">Voyageurs</dt>
+                        <dd class="col-7">@Affichage.Personnes(Model.Personnes)</dd>
+                        <dt class="col-5">Réservé au nom de</dt>
+                        <dd class="col-7">@User.Identity!.Name</dd>
+                    </dl>
+                    <p class="text-gris small mt-3 mb-0">@type.Description Le numéro de chambre vous est attribué à la réservation.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="carte p-4">
+                <h2 class="h5">Prix du séjour</h2>
+                <div class="d-flex justify-content-between text-gris mb-2">
+                    <span>@Affichage.Prix(type.PrixParNuit) × @Affichage.Nuits(Model.NombreNuits)</span>
+                    <span>@Affichage.Prix(Model.PrixTotal)</span>
+                </div>
+                <div class="total mb-4">
+                    <span class="fw-semibold">Total</span>
+                    <span class="montant">@Affichage.Prix(Model.PrixTotal)</span>
+                </div>
+
+                <form asp-action="Nouvelle" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+                    <input type="hidden" asp-for="TypeChambreId" />
+                    <input type="hidden" asp-for="Arrivee" value="@Affichage.PourChampDate(Model.Arrivee)" />
+                    <input type="hidden" asp-for="Depart" value="@Affichage.PourChampDate(Model.Depart)" />
+                    <input type="hidden" asp-for="Personnes" />
+                    <div class="form-check mb-1">
+                        <input asp-for="AccepteConditions" class="form-check-input" />
+                        <label asp-for="AccepteConditions" class="form-check-label small"></label>
+                    </div>
+                    <div class="mb-3"><span asp-validation-for="AccepteConditions" class="text-danger small"></span></div>
+                    <ul class="small text-gris ps-3 mb-4">
+                        <li>Annulation gratuite en ligne jusqu'à la veille de l'arrivée, remboursement intégral.</li>
+                        <li>La chambre est gardée pour vous pendant 1 heure ; pendant ce temps, vous choisissez de payer en ligne ou à l'arrivée.</li>
+                    </ul>
+                    <button type="submit" class="btn btn-primary w-100 py-2">Réserver et passer au règlement</button>
+                </form>
+                <a class="d-block text-center small mt-3" asp-controller="Chambres" asp-action="Recherche"
+                   asp-route-arrivee="@Affichage.PourChampDate(Model.Arrivee)" asp-route-depart="@Affichage.PourChampDate(Model.Depart)"
+                   asp-route-personnes="@Model.Personnes">← Changer de chambre</a>
+            </div>
+        </div>
+    </div>
+</div>

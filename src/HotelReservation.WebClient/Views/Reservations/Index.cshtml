@@ -1,0 +1,49 @@
+@model List<Reservation>
+@inject TimeProvider Horloge
+@{
+    ViewData["Title"] = "Mes réservations";
+    var aujourdhui = Horloge.GetLocalNow().Date;
+    var aVenir = Model.Where(r => r.Statut is StatutReservation.EnAttente or StatutReservation.Confirmee && r.DateFin >= aujourdhui)
+                      .OrderBy(r => r.DateDebut).ToList();
+    var historique = Model.Except(aVenir).ToList();
+}
+<div class="container" style="max-width: 980px;">
+    <div class="page-titre d-flex justify-content-between align-items-end flex-wrap gap-2">
+        <div>
+            <h1 class="mb-0">Mes réservations</h1>
+            <div class="text-gris">Bonjour @User.Prenom() !</div>
+        </div>
+        <a class="btn btn-primary" asp-controller="Chambres" asp-action="Recherche">Nouvelle réservation</a>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="carte p-5 text-center">
+            <div class="fs-1 mb-2" aria-hidden="true">🧳</div>
+            <p class="mb-3">Vous n'avez pas encore de réservation.</p>
+            <a class="btn btn-sable" asp-controller="Chambres" asp-action="Recherche">Trouver une chambre</a>
+        </div>
+    }
+
+    @if (aVenir.Count > 0)
+    {
+        <h2 class="h5 mt-2 mb-3">À venir</h2>
+        <div class="carte mb-4">
+            @foreach (var r in aVenir)
+            {
+                <partial name="_LigneReservation" model="r" />
+            }
+        </div>
+    }
+
+    @if (historique.Count > 0)
+    {
+        <h2 class="h5 mb-3">Historique</h2>
+        <div class="carte">
+            @foreach (var r in historique)
+            {
+                <partial name="_LigneReservation" model="r" />
+            }
+        </div>
+    }
+</div>

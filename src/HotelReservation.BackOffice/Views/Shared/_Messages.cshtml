@@ -1,0 +1,15 @@
+@* Message de réussite ou d'erreur affiché après une action. *@
+@if (TempData[Messages.Succes] is string succes)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="status">
+        @succes
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+    </div>
+}
+@if (TempData[Messages.Erreur] is string erreur)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @erreur
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+    </div>
+}

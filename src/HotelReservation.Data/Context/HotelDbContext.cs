@@ -37,8 +37,8 @@ public class HotelDbContext(DbContextOptions<HotelDbContext> options) : DbContex
             e.HasIndex(t => t.Nom).IsUnique();
             e.ToTable(t =>
             {
-                t.HasCheckConstraint("CK_TypeChambre_PrixParNuit", "[PrixParNuit] >= 0");
-                t.HasCheckConstraint("CK_TypeChambre_Capacite", "[Capacite] > 0");
+                t.HasCheckConstraint("CK_TypeChambre_PrixParNuit", "PrixParNuit >= 0");
+                t.HasCheckConstraint("CK_TypeChambre_Capacite", "Capacite > 0");
             });
         });
 
@@ -75,7 +75,11 @@ public class HotelDbContext(DbContextOptions<HotelDbContext> options) : DbContex
             // Accélère la vérification de chevauchement des dates pour une chambre.
             e.HasIndex(r => new { r.ChambreId, r.DateDebut, r.DateFin });
 
-            e.ToTable(t => t.HasCheckConstraint("CK_Reservation_Dates", "[DateFin] > [DateDebut]"));
+            e.ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_Reservation_Dates", "DateFin > DateDebut");
+                t.HasCheckConstraint("CK_Reservation_PrixParNuit", "PrixParNuit >= 0");
+            });
         });
 
         // Reservation 1 — 1..* Paiement
@@ -86,7 +90,7 @@ public class HotelDbContext(DbContextOptions<HotelDbContext> options) : DbContex
                 .HasForeignKey(p => p.ReservationId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            e.ToTable(t => t.HasCheckConstraint("CK_Paiement_Montant", "[Montant] > 0"));
+            e.ToTable(t => t.HasCheckConstraint("CK_Paiement_Montant", "Montant > 0"));
         });
 
         modelBuilder.Entity<Alerte>(e =>

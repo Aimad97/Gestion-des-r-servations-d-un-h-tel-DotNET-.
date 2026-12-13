@@ -23,6 +23,18 @@ public class Reservation
 
     public StatutReservation Statut { get; set; } = StatutReservation.EnAttente;
 
+    /// <summary>Prix par nuit au moment de la réservation : un changement de tarif ne modifie pas les réservations existantes.</summary>
+    public decimal PrixParNuit { get; set; }
+
+    /// <summary>Arrivée effective du client (check-in), en UTC. Nul tant que le client n'est pas arrivé.</summary>
+    public DateTime? DateArrivee { get; set; }
+
+    /// <summary>
+    /// Réservation en ligne sans règlement choisi : elle est annulée après cette date (UTC) pour libérer la chambre.
+    /// Nul si elle n'expire pas (guichet, règlement à l'arrivée, paiement enregistré).
+    /// </summary>
+    public DateTime? ExpireLe { get; set; }
+
     [MaxLength(500)]
     public string? QrCodeData { get; set; }
 

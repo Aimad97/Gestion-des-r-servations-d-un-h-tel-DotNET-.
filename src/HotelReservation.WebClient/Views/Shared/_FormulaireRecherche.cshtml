@@ -1,0 +1,54 @@
+@model RechercheViewModel
+@{
+    var avance = ViewData["Avance"] is true;
+    var aujourdhui = Affichage.PourChampDate(DateTime.Today);
+}
+<form asp-controller="Chambres" asp-action="Recherche" method="get" class="carte carte-recherche" novalidate>
+    <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+    <div class="row g-3 align-items-end">
+        <div class="col-6 col-lg">
+            <label asp-for="Arrivee" class="form-label"></label>
+            <input asp-for="Arrivee" type="date" class="form-control" min="@aujourdhui" value="@Affichage.PourChampDate(Model.Arrivee)" />
+            <span asp-validation-for="Arrivee" class="text-danger small"></span>
+        </div>
+        <div class="col-6 col-lg">
+            <label asp-for="Depart" class="form-label"></label>
+            <input asp-for="Depart" type="date" class="form-control" min="@aujourdhui" value="@Affichage.PourChampDate(Model.Depart)" />
+            <span asp-validation-for="Depart" class="text-danger small"></span>
+        </div>
+        <div class="col-6 col-lg-2">
+            <label asp-for="Personnes" class="form-label"></label>
+            <select asp-for="Personnes" class="form-select">
+                @for (var i = 1; i <= 6; i++)
+                {
+                    <option value="@i">@Affichage.Personnes(i)</option>
+                }
+            </select>
+        </div>
+        @if (avance)
+        {
+            <div class="col-6 col-lg-2">
+                <label asp-for="TypeChambreId" class="form-label"></label>
+                <select asp-for="TypeChambreId" class="form-select" asp-items="@(new SelectList(Model.Types, nameof(TypeChambre.Id), nameof(TypeChambre.Nom)))">
+                    <option value="">Tous</option>
+                </select>
+            </div>
+            <div class="col-6 col-lg-2">
+                <label asp-for="PrixMax" class="form-label">Prix max / nuit</label>
+                <input asp-for="PrixMax" type="number" min="0" step="10" class="form-control" placeholder="Sans limite" />
+            </div>
+            <div class="col-6 col-lg-2">
+                <label asp-for="Tri" class="form-label"></label>
+                <select asp-for="Tri" class="form-select">
+                    <option value="@TriChambres.PrixCroissant">Prix croissant</option>
+                    <option value="@TriChambres.PrixDecroissant">Prix décroissant</option>
+                    <option value="@TriChambres.CapaciteCroissante">Capacité croissante</option>
+                    <option value="@TriChambres.CapaciteDecroissante">Capacité décroissante</option>
+                </select>
+            </div>
+        }
+        <div class="col-12 @(avance ? "col-lg-auto" : "col-lg-3")">
+            <button type="submit" class="btn btn-sable w-100 py-2">Voir les disponibilités</button>
+        </div>
+    </div>
+</form>

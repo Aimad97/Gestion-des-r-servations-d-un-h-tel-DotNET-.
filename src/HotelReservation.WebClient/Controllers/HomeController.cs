@@ -1,19 +1,33 @@
 using System.Diagnostics;
-using Microsoft.AspNetCore.Mvc;
+using HotelReservation.Services.Interfaces;
+using HotelReservation.WebClient.Infrastructure;
 using HotelReservation.WebClient.Models;
+using Microsoft.AspNetCore.Mvc;
 
 namespace HotelReservation.WebClient.Controllers;
 
-public class HomeController : Controller
+public class HomeController(ITypeChambreService typesChambre, TimeProvider horloge) : ControleurBase
 {
-    public IActionResult Index()
+    public async Task<IActionResult> Index()
     {
-        return View();
+        var demain = horloge.GetLocalNow().Date.AddDays(1);
+        return View(new AccueilViewModel
+        {
+            Recherche = new RechercheViewModel { Arrivee = demain, Depart = demain.AddDays(2) },
+            Types = (await typesChambre.ConsulterTypesAsync()).OrderBy(t => t.PrixParNuit).ToList(),
+        });
     }
 
-    public IActionResult Privacy()
+    /// <summary>Données personnelles et cookies.</summary>
+    public IActionResult Privacy() => View();
+
+    /// <summary>Pages d'erreur HTTP (404, 403...) affichées par UseStatusCodePagesWithReExecute.</summary>
+    [Route("Home/Statut/{code:int}")]
+    public IActionResult Statut(int code)
     {
-        return View();
+        Response.StatusCode = code;
+        ViewData["Message"] = code == StatusCodes.Status404NotFound ? "Cette page n'existe pas ou n'existe plus." : null;
+        return View("Introuvable");
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

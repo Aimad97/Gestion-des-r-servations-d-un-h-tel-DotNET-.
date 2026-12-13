@@ -1,2 +1,14 @@
-﻿<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
 <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+<script>
+    // Accepte la virgule comme séparateur décimal (saisie à la française).
+    if ($.validator) {
+        $.validator.methods.number = function (value, element) {
+            return this.optional(element) || /^-?\d+([.,]\d+)?$/.test(value.replace(/\s/g, ''));
+        };
+        $.validator.methods.range = function (value, element, param) {
+            var nombre = parseFloat(value.replace(',', '.'));
+            return this.optional(element) || (nombre >= param[0] && nombre <= param[1]);
+        };
+    }
+</script>

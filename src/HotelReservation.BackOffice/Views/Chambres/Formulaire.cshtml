@@ -1,0 +1,48 @@
+@model ChambreFormulaire
+@{
+    var creation = Model.Id == 0;
+    ViewData["Title"] = creation ? "Nouvelle chambre" : $"Modifier la chambre {Model.Numero}";
+}
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+<div class="carte col-lg-8">
+    @if (!Model.Types.Any())
+    {
+        <div class="alert alert-warning">Créez d'abord un <a asp-controller="TypesChambre" asp-action="Creer">type de chambre</a>.</div>
+    }
+    <form asp-action="@(creation ? "Creer" : "Modifier")" asp-route-id="@(creation ? null : Model.Id)" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label asp-for="Numero" class="form-label"></label>
+                <input asp-for="Numero" class="form-control" />
+                <span asp-validation-for="Numero" class="text-danger small"></span>
+            </div>
+            <div class="col-md-2">
+                <label asp-for="Etage" class="form-label"></label>
+                <input asp-for="Etage" class="form-control" />
+                <span asp-validation-for="Etage" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="TypeChambreId" class="form-label"></label>
+                <select asp-for="TypeChambreId" asp-items="Model.Types" class="form-select">
+                    <option value="">Choisir...</option>
+                </select>
+                <span asp-validation-for="TypeChambreId" class="text-danger small"></span>
+            </div>
+            <div class="col-12">
+                <div class="form-check form-switch">
+                    <input asp-for="EstDisponible" class="form-check-input" role="switch" />
+                    <label asp-for="EstDisponible" class="form-check-label"></label>
+                </div>
+                <div class="form-text">Une chambre hors service n'apparaît plus dans les recherches et ne peut pas être réservée.</div>
+            </div>
+        </div>
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+            <a asp-action="Index" class="btn btn-link">Annuler</a>
+        </div>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

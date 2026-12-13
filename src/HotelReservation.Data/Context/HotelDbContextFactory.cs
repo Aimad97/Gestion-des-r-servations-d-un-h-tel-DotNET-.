@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using MySql.EntityFrameworkCore.Extensions;
 using Microsoft.EntityFrameworkCore.Design;
 
 namespace HotelReservation.Data.Context;
@@ -11,13 +12,13 @@ namespace HotelReservation.Data.Context;
 public class HotelDbContextFactory : IDesignTimeDbContextFactory<HotelDbContext>
 {
     public const string ConnexionParDefaut =
-        "Server=(localdb)\\mssqllocaldb;Database=HotelReservationDb;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True";
+        "Server=localhost;Port=3306;Database=hotel_reservation;User=root;Password=VotreMotDePasse;";
 
     public HotelDbContext CreateDbContext(string[] args)
     {
         var connexion = Environment.GetEnvironmentVariable("HOTEL_DB_CONNECTION") ?? ConnexionParDefaut;
         var options = new DbContextOptionsBuilder<HotelDbContext>()
-            .UseSqlServer(connexion)
+            .UseMySQL(connexion)
             .Options;
         return new HotelDbContext(options);
     }

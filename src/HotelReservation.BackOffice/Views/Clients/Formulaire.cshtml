@@ -1,0 +1,44 @@
+@model ClientFormulaire
+@{
+    var creation = Model.Id == 0;
+    ViewData["Title"] = creation ? "Nouveau client" : $"Modifier {Model.Prenom} {Model.Nom}";
+}
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+<div class="carte col-lg-8">
+    <form asp-action="@(creation ? "Creer" : "Modifier")" asp-route-id="@(creation ? null : Model.Id)" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Nom" class="form-label"></label>
+                <input asp-for="Nom" class="form-control" />
+                <span asp-validation-for="Nom" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Prenom" class="form-label"></label>
+                <input asp-for="Prenom" class="form-control" />
+                <span asp-validation-for="Prenom" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Telephone" class="form-label"></label>
+                <input asp-for="Telephone" class="form-control" />
+                <span asp-validation-for="Telephone" class="text-danger small"></span>
+            </div>
+        </div>
+        @if (creation)
+        {
+            <p class="form-text mt-3 mb-0">Un mot de passe provisoire est créé pour le site de réservation ; il sera affiché une seule fois après l'enregistrement.</p>
+        }
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+            <a asp-action="@(creation ? "Index" : "Details")" asp-route-id="@(creation ? null : Model.Id)" class="btn btn-link">Annuler</a>
+        </div>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,53 @@
+@model List<LigneClient>
+@{
+    ViewData["Title"] = "Clients";
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="h3 mb-0">Clients</h1>
+    <div class="d-flex gap-2">
+        <a asp-action="Exporter" class="btn btn-outline-success">@Icone.Svg("telecharger") Exporter (Excel)</a>
+        <a asp-action="Creer" class="btn btn-primary">@Icone.Svg("plus") Nouveau client</a>
+    </div>
+</div>
+<form method="get" class="carte mb-3 row g-2 align-items-end formulaire-filtres">
+    <div class="col-md-6">
+        <label class="form-label" for="recherche">Nom, prénom ou e-mail</label>
+        <input id="recherche" name="recherche" class="form-control" value="@ViewData["Recherche"]" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Rechercher</button>
+        <a asp-action="Index" class="btn btn-outline-secondary" title="Effacer les filtres" aria-label="Effacer les filtres">@Icone.Svg("fermer")</a>
+    </div>
+</form>
+<div class="carte">
+    <div class="small text-muted mb-2">@Model.Count client(s)</div>
+    @if (Model.Count > 0)
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Nom</th><th>E-mail</th><th>Téléphone</th><th>Inscrit le</th><th class="text-end">Réservations</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var ligne in Model)
+                    {
+                        var c = ligne.Client;
+                        <tr>
+                            <td class="fw-semibold"><div class="personne"><span class="avatar" aria-hidden="true">@Affichage.Initiales($"{c.Prenom} {c.Nom}")</span><a asp-action="Details" asp-route-id="@c.Id">@c.Nom @c.Prenom</a></div></td>
+                            <td>@c.Email</td>
+                            <td>@c.Telephone</td>
+                            <td class="text-nowrap">@Affichage.Date(DateTime.SpecifyKind(c.DateInscription, DateTimeKind.Utc).ToLocalTime())</td>
+                            <td class="text-end">@ligne.NombreReservations</td>
+                            <td class="text-end text-nowrap">
+                                <a asp-controller="Reservations" asp-action="Nouvelle" asp-route-clientId="@c.Id" class="btn btn-sm btn-outline-success">Réserver</a>
+                                <a asp-action="Modifier" asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary">Modifier</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <p class="text-muted mb-0">Aucun client.</p>
+    }
+</div>

@@ -1,0 +1,76 @@
+@model ReservationsIndexViewModel
+@{
+    ViewData["Title"] = "Réservations";
+    var requete = Context.Request.QueryString.Value;
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="h3 mb-0">Réservations</h1>
+    <div class="d-flex gap-2">
+        <a href="@Url.Action("Exporter")@requete" class="btn btn-outline-success">@Icone.Svg("telecharger") Exporter (Excel)</a>
+        <a asp-action="Reception" class="btn btn-outline-primary">@Icone.Svg("reception") Réception (QR code)</a>
+        <a asp-action="Nouvelle" class="btn btn-primary">@Icone.Svg("plus") Nouvelle réservation</a>
+    </div>
+</div>
+
+<form method="get" class="carte mb-3 row g-2 align-items-end formulaire-filtres">
+    <div class="col-md-4">
+        <label asp-for="Recherche" class="form-label">N°, client, e-mail ou chambre</label>
+        <input asp-for="Recherche" class="form-control" placeholder="ex. Ait El Gazzar, 42, 101" />
+    </div>
+    <div class="col-6 col-md-2">
+        <label asp-for="Statut" class="form-label">Statut</label>
+        <select asp-for="Statut" class="form-select" asp-items="Affichage.Options<StatutReservation>(Libelles.De, Model.Statut)">
+            <option value="">Tous</option>
+        </select>
+    </div>
+    <div class="col-6 col-md-2">
+        <label asp-for="Du" class="form-label">Séjour du</label>
+        <input asp-for="Du" type="date" class="form-control" value="@Affichage.PourChampDate(Model.Du)" />
+    </div>
+    <div class="col-6 col-md-2">
+        <label asp-for="Au" class="form-label">au</label>
+        <input asp-for="Au" type="date" class="form-control" value="@Affichage.PourChampDate(Model.Au)" />
+    </div>
+    <div class="col-6 col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-fill">Rechercher</button>
+        <a asp-action="Index" class="btn btn-outline-secondary" title="Effacer les filtres" aria-label="Effacer les filtres">@Icone.Svg("fermer")</a>
+    </div>
+</form>
+
+<div class="carte">
+    <div class="small text-muted mb-2">@Model.Reservations.Count réservation(s)</div>
+    @if (Model.Reservations.Count == 0)
+    {
+        <p class="text-muted mb-0">Aucune réservation ne correspond à ces critères.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr><th>N°</th><th>Client</th><th>Chambre</th><th>Arrivée</th><th>Départ</th><th>Statut</th><th class="text-end">Prix</th><th class="text-end">Reste</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var ligne in Model.Reservations)
+                    {
+                        var r = ligne.Reservation;
+                        <tr>
+                            <td>@r.Id</td>
+                            <td>
+                                <div class="personne"><span class="avatar" aria-hidden="true">@Affichage.Initiales($"{r.Client.Prenom} {r.Client.Nom}")</span><div><a asp-controller="Clients" asp-action="Details" asp-route-id="@r.ClientId">@r.Client.Prenom @r.Client.Nom</a>
+                                <div class="small text-muted">@r.Client.Email</div></div></div>
+                            </td>
+                            <td>@r.Chambre.Numero <span class="small text-muted">@r.Chambre.TypeChambre.Nom</span></td>
+                            <td class="text-nowrap">@Affichage.Date(r.DateDebut)</td>
+                            <td class="text-nowrap">@Affichage.Date(r.DateFin)</td>
+                            <td>@Affichage.Badge(r.Statut)</td>
+                            <td class="text-end text-nowrap">@Affichage.Prix(ligne.PrixTotal)</td>
+                            <td class="text-end text-nowrap @(ligne.Reste > 0 ? "text-danger" : "text-muted")">@Affichage.Prix(ligne.Reste)</td>
+                            <td class="text-end"><a asp-action="Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">Ouvrir</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
