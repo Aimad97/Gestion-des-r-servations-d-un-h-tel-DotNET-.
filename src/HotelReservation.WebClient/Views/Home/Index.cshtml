@@ -1,47 +1,84 @@
 @model AccueilViewModel
 @{
     ViewData["Title"] = "Réservation en ligne";
+    // Petits chiffres affichés dans le bandeau, calculés à partir des types de chambres en base.
+    var prixMin = Model.Types.Count > 0 ? Model.Types.Min(t => t.PrixParNuit) : 0m;
+    var capaciteMax = Model.Types.Count > 0 ? Model.Types.Max(t => t.Capacite) : 0;
 }
+
+@* 1. Bandeau principal *@
 <section class="bandeau-accueil">
-    <div class="container">
-        <div class="surtitre mb-2">Réservation en ligne</div>
-        <h1 class="mb-3">Un séjour au calme, réservé en quelques clics</h1>
+    <div class="container position-relative">
+        <div class="surtitre mb-3">Riad &amp; hôtel · Marrakech</div>
+        <h1 class="mb-3">Un séjour au calme, <em>réservé en quelques clics</em></h1>
         <p class="lead mb-0">Choisissez vos dates, comparez nos chambres et recevez votre confirmation avec son QR code dès le paiement.</p>
+
+        @if (Model.Types.Count > 0)
+        {
+            <div class="chiffres">
+                <div><div class="valeur">@Model.Types.Count</div><div class="libelle">types de chambres</div></div>
+                <div><div class="valeur">@Affichage.PrixCourt(prixMin)</div><div class="libelle">à partir de, par nuit</div></div>
+                <div><div class="valeur">@capaciteMax</div><div class="libelle">personnes max. par chambre</div></div>
+                <div><div class="valeur">24h/24</div><div class="libelle">réservation en ligne</div></div>
+            </div>
+        }
     </div>
 </section>
 
 <div class="container">
+    @* 2. Formulaire de recherche qui « flotte » sur le bandeau *@
     <div class="recherche-flottante">
         <partial name="_FormulaireRecherche" model="Model.Recherche" />
     </div>
 
-    <div class="row g-4 my-4">
+    @* 3. Nos atouts *@
+    <div class="row g-4 mt-4">
         <div class="col-md-4">
             <div class="atout">
-                <div class="icone" aria-hidden="true">📅</div>
+                <div class="icone">@Icones.Svg("calendrier")</div>
                 <div><strong>Disponibilités en temps réel</strong><div class="text-gris small">Seules les chambres réellement libres sur vos dates sont proposées.</div></div>
             </div>
         </div>
         <div class="col-md-4">
             <div class="atout">
-                <div class="icone" aria-hidden="true">🔒</div>
+                <div class="icone">@Icones.Svg("bouclier")</div>
                 <div><strong>Confirmation immédiate</strong><div class="text-gris small">Payez en ligne : bon de réservation PDF et QR code envoyés aussitôt.</div></div>
             </div>
         </div>
         <div class="col-md-4">
             <div class="atout">
-                <div class="icone" aria-hidden="true">↩️</div>
+                <div class="icone">@Icones.Svg("annulation")</div>
                 <div><strong>Annulation gratuite</strong><div class="text-gris small">Annulez depuis votre espace jusqu'à la veille de l'arrivée, remboursement intégral.</div></div>
             </div>
         </div>
     </div>
 
-    <div class="d-flex justify-content-between align-items-end mt-5 mb-3">
-        <div>
-            <h2 class="h3 mb-0">Nos chambres</h2>
-            <div class="text-gris">Du confort simple à la suite avec vue.</div>
+    @* 4. Le riad : une vraie photo + les services *@
+    <div class="row g-5 align-items-center riad">
+        <div class="col-md-5">
+            <div class="photo"><img src="~/images/riad.jpg" alt="Le patio de l'hôtel" loading="lazy" /></div>
         </div>
-        <a asp-controller="Chambres" asp-action="Index" class="d-none d-sm-inline">Tout voir →</a>
+        <div class="col-md-7">
+            <div class="titre-section text-start m-0 mb-2">
+                <div class="surligne">L'hôtel</div>
+                <h2>Un riad au calme, à deux pas de la médina</h2>
+            </div>
+            <p class="text-gris">Autour du patio et de sa fontaine, nos chambres mêlent zellige, bois sculpté et confort moderne.
+                L'équipe de la réception vous accueille à toute heure et vous aide à organiser votre séjour à Marrakech.</p>
+            <div class="services">
+                <div>@Icones.Svg("wifi") Wi-Fi gratuit</div>
+                <div>@Icones.Svg("clim") Climatisation</div>
+                <div>@Icones.Svg("petitdej") Petit-déjeuner marocain</div>
+                <div>@Icones.Svg("qr") Arrivée rapide par QR code</div>
+            </div>
+        </div>
+    </div>
+
+    @* 5. Nos chambres *@
+    <div class="titre-section">
+        <div class="surligne">Nos chambres</div>
+        <h2>Du confort simple à la suite avec vue</h2>
+        <p class="text-gris mb-0">Toutes nos chambres ont une salle de bain privée, la climatisation et le Wi-Fi gratuit.</p>
     </div>
 
     @if (Model.Types.Count == 0)
@@ -67,12 +104,47 @@
                                    asp-route-typeChambreId="@type.Id"
                                    asp-route-arrivee="@Affichage.PourChampDate(Model.Recherche.Arrivee)"
                                    asp-route-depart="@Affichage.PourChampDate(Model.Recherche.Depart)"
-                                   asp-route-personnes="@Math.Min(type.Capacite, 2)">Disponibilités</a>
+                                   asp-route-personnes="@Math.Min(type.Capacite, 2)">Voir</a>
                             </div>
                         </div>
                     </div>
                 </div>
             }
         </div>
+        <div class="text-center mt-4">
+            <a asp-controller="Chambres" asp-action="Index" class="btn btn-outline-primary">Toutes nos chambres <span class="fleche-btn">→</span></a>
+        </div>
     }
+
+    @* 6. Comment ça marche *@
+    <div class="titre-section">
+        <div class="surligne">Simple et rapide</div>
+        <h2>Comment ça marche ?</h2>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-4 etape">
+            <div class="numero">1</div>
+            <h3 class="h5">Choisissez vos dates</h3>
+            <p class="text-gris mb-0">Indiquez l'arrivée, le départ et le nombre de personnes.</p>
+        </div>
+        <div class="col-md-4 etape">
+            <div class="numero">2</div>
+            <h3 class="h5">Réservez votre chambre</h3>
+            <p class="text-gris mb-0">Comparez les chambres libres et le prix total du séjour en dirhams.</p>
+        </div>
+        <div class="col-md-4 etape">
+            <div class="numero">3</div>
+            <h3 class="h5">Recevez votre QR code</h3>
+            <p class="text-gris mb-0">Le bon PDF et le QR code arrivent par e-mail : présentez-le à la réception.</p>
+        </div>
+    </div>
+
+    @* 7. Appel à réserver *@
+    <div class="appel d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h2 class="mb-1">Prêt pour Marrakech ?</h2>
+            <p class="mb-0 opacity-75">Vérifiez les disponibilités : la réponse est immédiate.</p>
+        </div>
+        <a class="btn btn-lg" asp-controller="Chambres" asp-action="Recherche">Réserver maintenant <span class="fleche-btn">→</span></a>
+    </div>
 </div>

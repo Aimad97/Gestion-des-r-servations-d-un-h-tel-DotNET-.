@@ -1,136 +1,331 @@
-/* Site client de l'hôtel : vert jardin + sable, titres en serif. */
+/* =====================================================================
+   Site client - Hôtel Les Jardins (Marrakech)
+   Design inspiré du Jardin Majorelle : bleu Majorelle, terracotta, crème,
+   motif zellige en fond. Titres en Playfair Display, texte en Inter (polices dans wwwroot/fonts).
+   Les noms de variables (--jardin, --sable) sont gardés pour ne rien
+   casser dans les vues : --jardin = couleur principale, --sable = accent.
+   ===================================================================== */
+
+/* Polices hébergées dans wwwroot/fonts : le site garde son style même sans internet (soutenance). */
+@font-face { font-family: "Inter"; src: url("../fonts/inter-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("../fonts/inter-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("../fonts/inter-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("../fonts/inter-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Playfair Display"; src: url("../fonts/playfair-display-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Playfair Display"; src: url("../fonts/playfair-display-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Playfair Display"; src: url("../fonts/playfair-display-latin-600-italic.woff2") format("woff2"); font-weight: 600; font-style: italic; font-display: swap; }
+
 :root {
-  --jardin: #1f4d3f;
-  --jardin-fonce: #153a2f;
-  --jardin-clair: #e7f0ec;
-  --sable: #c8a46a;
-  --sable-clair: #f7f1e6;
-  --encre: #1d2421;
-  --gris: #6b736f;
-  --bord: #e3e6e4;
-  --rayon: 14px;
-  --bs-primary: #1f4d3f;
-  --bs-primary-rgb: 31, 77, 63;
-  --bs-link-color: #1f4d3f;
-  --bs-link-color-rgb: 31, 77, 63;
-  --bs-link-hover-color: #153a2f;
-  --bs-body-color: #1d2421;
+  /* Couleurs */
+  --jardin: #1f3c88;          /* bleu Majorelle (principal) */
+  --jardin-fonce: #142a63;
+  --jardin-clair: #e9eefb;
+  --sable: #c8693e;           /* terracotta (accent) */
+  --sable-fonce: #a9532d;
+  --sable-clair: #fbf1e8;
+  --creme: #faf6ef;
+  --encre: #1c1d22;
+  --gris: #6a6d76;
+  --bord: #e8e3da;
+
+  /* Formes */
+  --rayon: 18px;
+  --ombre: 0 8px 30px rgba(20, 30, 60, .07);
+  --ombre-forte: 0 18px 45px rgba(20, 30, 60, .14);
+
+  /* Polices */
+  --police-titre: "Playfair Display", Georgia, "Times New Roman", serif;
+  --police-texte: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Motif zellige (étoile à 8 branches) en SVG, réutilisé dans le bandeau, les vignettes et le pied de page */
+  --zellige: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.12' stroke-width='1.2'%3E%3Crect x='22' y='22' width='36' height='36'/%3E%3Crect x='22' y='22' width='36' height='36' transform='rotate(45 40 40)'/%3E%3Ccircle cx='40' cy='40' r='7'/%3E%3Cpath d='M0 0L18 18M80 0L62 18M0 80L18 62M80 80L62 62'/%3E%3C/g%3E%3C/svg%3E");
+
+  /* Bootstrap suit nos couleurs */
+  --bs-primary: #1f3c88;
+  --bs-primary-rgb: 31, 60, 136;
+  --bs-link-color: #1f3c88;
+  --bs-link-color-rgb: 31, 60, 136;
+  --bs-link-hover-color: #142a63;
+  --bs-body-color: #1c1d22;
+  --bs-body-font-family: var(--police-texte);
+  --bs-border-radius: 12px;
 }
 
-html { font-size: 15px; position: relative; min-height: 100%; }
+/* ---------- Base ---------- */
+html { font-size: 15px; position: relative; min-height: 100%; scroll-behavior: smooth; }
 @media (min-width: 768px) { html { font-size: 16px; } }
 
-body { background: #fbfaf7; color: var(--encre); display: flex; flex-direction: column; min-height: 100vh; }
+body {
+  background: var(--creme); color: var(--encre); font-family: var(--police-texte);
+  display: flex; flex-direction: column; min-height: 100vh;
+}
 main { flex: 1 0 auto; }
 
-h1, h2, h3, .titre-serif, .navbar-brand { font-family: Georgia, "Times New Roman", serif; letter-spacing: -.01em; }
+h1, h2, h3, .titre-serif, .navbar-brand { font-family: var(--police-titre); letter-spacing: -.01em; font-weight: 700; }
+/* Chiffres « alignés » dans les titres et les prix (Playfair a des chiffres anciens par défaut) */
+h1, h2, h3, .prix, .montant, .valeur, .jour { font-variant-numeric: lining-nums; }
+a { text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.text-gris { color: var(--gris) !important; }
 
+/* ---------- Boutons et formulaires ---------- */
+.btn { border-radius: 999px; font-weight: 600; padding-left: 1.2rem; padding-right: 1.2rem; transition: transform .15s ease, box-shadow .15s ease, background .15s ease; }
+.btn:hover { transform: translateY(-1px); text-decoration: none; }
 .btn-primary {
   --bs-btn-bg: var(--jardin); --bs-btn-border-color: var(--jardin);
   --bs-btn-hover-bg: var(--jardin-fonce); --bs-btn-hover-border-color: var(--jardin-fonce);
   --bs-btn-active-bg: var(--jardin-fonce); --bs-btn-active-border-color: var(--jardin-fonce);
   --bs-btn-disabled-bg: var(--jardin); --bs-btn-disabled-border-color: var(--jardin);
+  box-shadow: 0 6px 16px rgba(31, 60, 136, .22);
 }
 .btn-outline-primary {
   --bs-btn-color: var(--jardin); --bs-btn-border-color: var(--jardin);
   --bs-btn-hover-bg: var(--jardin); --bs-btn-hover-border-color: var(--jardin);
   --bs-btn-active-bg: var(--jardin-fonce); --bs-btn-active-border-color: var(--jardin-fonce);
 }
-.btn-sable { background: var(--sable); border-color: var(--sable); color: #2a2216; font-weight: 600; }
-.btn-sable:hover, .btn-sable:focus { background: #b8925a; border-color: #b8925a; color: #1d160c; }
+.btn-sable { background: var(--sable); border-color: var(--sable); color: #fff; box-shadow: 0 6px 16px rgba(200, 105, 62, .3); }
+.btn-sable:hover, .btn-sable:focus { background: var(--sable-fonce); border-color: var(--sable-fonce); color: #fff; }
 
+.form-control, .form-select { border-radius: 12px; border-color: var(--bord); padding-top: .6rem; padding-bottom: .6rem; background-color: #fff; }
+.form-label { font-weight: 600; font-size: .9rem; }
 .btn:focus-visible, .form-control:focus, .form-select:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 .2rem rgba(31, 77, 63, .25); border-color: #5c8a7b;
+  box-shadow: 0 0 0 .22rem rgba(31, 60, 136, .18); border-color: #6c85c9;
 }
 .form-check-input:checked { background-color: var(--jardin); border-color: var(--jardin); }
+.alert { border-radius: 14px; border: 0; }
 
-/* En-tête */
-.entete { background: #fff; border-bottom: 1px solid var(--bord); }
-.entete .navbar-brand { color: var(--jardin); font-size: 1.35rem; font-weight: 700; }
-.entete .navbar-brand .logo {
-  display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%;
-  background: var(--jardin); color: var(--sable); font-size: 1rem; margin-right: .4rem; vertical-align: -.2rem;
+/* ---------- En-tête (collé en haut, effet verre) ---------- */
+.entete {
+  position: sticky; top: 0; z-index: 1030;
+  background: rgba(255, 255, 255, .86); backdrop-filter: saturate(160%) blur(10px);
+  border-bottom: 1px solid var(--bord);
 }
-.entete .nav-link { color: var(--encre); font-weight: 500; }
-.entete .nav-link:hover, .entete .nav-link.active { color: var(--jardin); }
-.entete .nav-link.active { box-shadow: inset 0 -2px 0 var(--sable); }
+.entete .navbar-brand { color: var(--jardin); font-size: 1.4rem; display: flex; align-items: center; gap: .55rem; }
+.entete .navbar-brand:hover { text-decoration: none; }
+.entete .navbar-brand .logo { width: 38px; height: 38px; }
+.entete .marque { display: flex; flex-direction: column; line-height: 1.05; }
+.entete .marque .ville { font-family: var(--police-texte); font-size: .62rem; letter-spacing: .32em; text-transform: uppercase; color: var(--sable); font-weight: 600; }
+.entete .nav-link { color: var(--encre); font-weight: 500; padding: .5rem .85rem !important; border-radius: 999px; }
+.entete .nav-link:hover { color: var(--jardin); background: var(--jardin-clair); text-decoration: none; }
+.entete .nav-link.active { color: var(--jardin); background: var(--jardin-clair); font-weight: 600; }
+.entete .dropdown-menu { border: 1px solid var(--bord); border-radius: 14px; box-shadow: var(--ombre-forte); padding: .4rem; }
+.entete .dropdown-item { border-radius: 10px; }
 
-/* Accueil */
+/* ---------- Accueil : bandeau principal ---------- */
 .bandeau-accueil {
-  background:
-    radial-gradient(ellipse at 85% 10%, rgba(200, 164, 106, .35), transparent 55%),
-    linear-gradient(135deg, var(--jardin-fonce), var(--jardin) 60%, #2f6b58);
-  color: #fff; padding: 4.5rem 0 7rem;
+  position: relative; overflow: hidden; color: #fff; padding: 5.5rem 0 8.5rem;
+  background: #0f2257; isolation: isolate;
 }
-.bandeau-accueil h1 { font-size: clamp(2rem, 4.5vw, 3.2rem); max-width: 22ch; }
-.bandeau-accueil .lead { color: rgba(255, 255, 255, .82); max-width: 46ch; }
-.bandeau-accueil .surtitre { color: var(--sable); text-transform: uppercase; letter-spacing: .15em; font-size: .8rem; font-weight: 600; }
-.recherche-flottante { margin-top: -4.5rem; position: relative; z-index: 2; }
+/* La photo est dans ::before pour pouvoir l'animer (zoom lent), le dégradé bleu par-dessus dans ::after */
+.bandeau-accueil::before {
+  content: ""; position: absolute; inset: 0; z-index: -2;
+  background: url("../images/hero.jpg") center 60% / cover no-repeat;
+  animation: zoom-lent 18s ease-out forwards;
+}
+.bandeau-accueil::after {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg, rgba(12, 25, 64, .92) 0%, rgba(12, 25, 64, .72) 45%, rgba(12, 25, 64, .15) 100%);
+}
+.bandeau-accueil h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); max-width: 21ch; line-height: 1.1; }
+.bandeau-accueil h1 em { font-style: italic; color: #f3c3a6; }
+.bandeau-accueil .lead { color: rgba(255, 255, 255, .85); max-width: 48ch; }
+.bandeau-accueil .surtitre {
+  display: inline-block; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .22);
+  color: #fff; text-transform: uppercase; letter-spacing: .14em; font-size: .75rem; font-weight: 600;
+  padding: .35rem .8rem; border-radius: 999px;
+}
+.chiffres { display: flex; flex-wrap: wrap; gap: 2rem; margin-top: 2rem; }
+.chiffres .valeur { font-family: var(--police-titre); font-size: 1.8rem; font-weight: 700; line-height: 1; }
+.chiffres .libelle { font-size: .85rem; color: rgba(255, 255, 255, .75); }
 
-.carte { background: #fff; border: 1px solid var(--bord); border-radius: var(--rayon); box-shadow: 0 6px 24px rgba(20, 40, 33, .06); }
-.carte-recherche { padding: 1.25rem 1.5rem; }
-.carte-recherche .form-label { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--gris); font-weight: 600; margin-bottom: .3rem; }
+.recherche-flottante { margin-top: -4.8rem; position: relative; z-index: 2; }
 
-.atout { display: flex; gap: .9rem; align-items: flex-start; }
-.atout .icone { flex: 0 0 2.6rem; height: 2.6rem; border-radius: 50%; display: grid; place-items: center; background: var(--jardin-clair); font-size: 1.2rem; }
+/* ---------- Cartes ---------- */
+.carte { background: #fff; border: 1px solid var(--bord); border-radius: var(--rayon); box-shadow: var(--ombre); }
+.carte-recherche { padding: 1.4rem 1.6rem; border-top: 4px solid var(--sable); }
+.carte-recherche .form-label { font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: var(--gris); font-weight: 700; margin-bottom: .3rem; }
 
-/* Types de chambres */
+/* Titres de section */
+.titre-section { text-align: center; margin: 4rem auto 2rem; max-width: 640px; }
+.titre-section .surligne { color: var(--sable); text-transform: uppercase; letter-spacing: .14em; font-size: .78rem; font-weight: 700; }
+.titre-section h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); margin: .3rem 0 .5rem; }
+
+/* Atouts */
+.atout { display: flex; gap: 1rem; align-items: flex-start; background: #fff; border: 1px solid var(--bord); border-radius: var(--rayon); padding: 1.3rem; height: 100%; box-shadow: var(--ombre); }
+.atout .icone {
+  flex: 0 0 3rem; height: 3rem; border-radius: 14px; display: grid; place-items: center;
+  background: var(--sable-clair); color: var(--sable-fonce);
+}
+.atout .icone .icone-svg { width: 1.35rem; height: 1.35rem; }
+
+/* Icônes SVG (Infrastructure/Icones.cs) */
+.icone-svg { width: 1em; height: 1em; vertical-align: -.125em; flex: 0 0 auto; }
+.caracteristiques .icone-svg { color: var(--sable); margin-right: .2rem; }
+.icone-vide { color: var(--sable); }
+.icone-vide .icone-svg { width: 2.6rem; height: 2.6rem; }
+.pied .ligne-contact { display: flex; gap: .55rem; align-items: baseline; margin-bottom: .3rem; }
+.pied .ligne-contact .icone-svg { color: var(--sable); }
+
+/* Étapes « Comment ça marche » */
+.etape { text-align: center; padding: 1.5rem 1rem; }
+.etape .numero {
+  width: 3.2rem; height: 3.2rem; margin: 0 auto .9rem; border-radius: 50%; display: grid; place-items: center;
+  background: var(--jardin); color: #fff; font-family: var(--police-titre); font-size: 1.3rem; font-weight: 700;
+  box-shadow: 0 0 0 6px var(--jardin-clair);
+}
+
+/* ---------- Types de chambres ---------- */
 .vignette {
   aspect-ratio: 16 / 10; border-radius: var(--rayon) var(--rayon) 0 0; position: relative; overflow: hidden;
-  display: grid; place-items: center; color: rgba(255, 255, 255, .92);
+  display: grid; place-items: center; color: rgba(255, 255, 255, .95);
 }
-.vignette img { width: 100%; height: 100%; object-fit: cover; }
-.vignette svg { width: 34%; height: auto; opacity: .9; }
+.vignette::before { content: ""; position: absolute; inset: 0; background: var(--zellige); background-size: 60px; }
+.vignette img { width: 100%; height: 100%; object-fit: cover; position: relative; transition: transform .4s ease; }
+.vignette svg { width: 30%; height: auto; position: relative; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .2)); }
 .vignette .etiquette {
-  position: absolute; left: .8rem; bottom: .8rem; background: rgba(255, 255, 255, .92); color: var(--encre);
-  border-radius: 999px; padding: .2rem .7rem; font-size: .8rem; font-weight: 600;
+  position: absolute; left: .8rem; bottom: .8rem; background: rgba(255, 255, 255, .95); color: var(--encre);
+  border-radius: 999px; padding: .25rem .75rem; font-size: .78rem; font-weight: 600; box-shadow: 0 4px 10px rgba(0, 0, 0, .12);
 }
-.carte-type { overflow: hidden; height: 100%; display: flex; flex-direction: column; transition: transform .15s ease, box-shadow .15s ease; }
-.carte-type:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(20, 40, 33, .1); }
-.carte-type .corps { padding: 1.1rem 1.25rem 1.25rem; display: flex; flex-direction: column; flex: 1; }
-.prix { font-family: Georgia, serif; font-size: 1.5rem; color: var(--jardin); font-weight: 700; }
-.prix small { font-family: system-ui, sans-serif; font-size: .85rem; color: var(--gris); font-weight: 400; }
+/* 4 ambiances de couleur pour les vignettes sans photo (choisies selon le nom du type) */
+.ambiance-0 { background: linear-gradient(135deg, #1f3c88, #3a66c9); }
+.ambiance-1 { background: linear-gradient(135deg, #a9532d, #e08a5b); }
+.ambiance-2 { background: linear-gradient(135deg, #1d6b5b, #3fa58b); }
+.ambiance-3 { background: linear-gradient(135deg, #6b3d8a, #a46dc4); }
+
+.carte-type { overflow: hidden; height: 100%; display: flex; flex-direction: column; transition: transform .2s ease, box-shadow .2s ease; }
+.carte-type:hover { transform: translateY(-4px); box-shadow: var(--ombre-forte); }
+.carte-type:hover .vignette img { transform: scale(1.05); }
+.carte-type .corps { padding: 1.2rem 1.3rem 1.3rem; display: flex; flex-direction: column; flex: 1; }
+.prix { font-family: var(--police-titre); font-size: 1.5rem; color: var(--jardin); font-weight: 700; white-space: nowrap; }
+.prix small { font-family: var(--police-texte); font-size: .82rem; color: var(--gris); font-weight: 400; }
 .caracteristiques { color: var(--gris); font-size: .9rem; }
 
-/* Résultats */
-.offre { display: grid; grid-template-columns: 220px 1fr auto; gap: 0; overflow: hidden; }
+/* ---------- Résultats de recherche ---------- */
+.offre { display: grid; grid-template-columns: 240px 1fr auto; gap: 0; overflow: hidden; transition: box-shadow .2s ease; }
+.offre:hover { box-shadow: var(--ombre-forte); }
 .offre .vignette { border-radius: 0; aspect-ratio: auto; min-height: 100%; }
-.offre .contenu { padding: 1.1rem 1.4rem; }
-.offre .reserver { padding: 1.1rem 1.4rem; border-left: 1px dashed var(--bord); display: flex; flex-direction: column; justify-content: center; align-items: flex-end; min-width: 210px; }
+.offre .contenu { padding: 1.3rem 1.5rem; }
+.offre .reserver {
+  padding: 1.3rem 1.5rem; background: var(--creme); border-left: 1px dashed var(--bord);
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-end; min-width: 220px;
+}
 @media (max-width: 767.98px) {
   .offre { grid-template-columns: 1fr; }
   .offre .vignette { aspect-ratio: 16 / 8; }
   .offre .reserver { border-left: 0; border-top: 1px dashed var(--bord); align-items: stretch; }
 }
-.reste { color: #a05a00; font-size: .85rem; font-weight: 600; }
+.reste { display: inline-block; color: var(--sable-fonce); background: var(--sable-clair); border-radius: 999px; padding: .15rem .65rem; font-size: .8rem; font-weight: 700; }
 
-/* Récapitulatif, paiement, détails */
+/* ---------- Récapitulatif, paiement, détails ---------- */
 .recap dt { color: var(--gris); font-weight: 500; }
 .recap dd { font-weight: 600; }
-.total { border-top: 1px solid var(--bord); padding-top: .8rem; display: flex; justify-content: space-between; align-items: baseline; }
-.total .montant { font-family: Georgia, serif; font-size: 1.6rem; color: var(--jardin); font-weight: 700; }
-.choix-reglement .form-check { border: 1px solid var(--bord); border-radius: 10px; padding: .9rem 1rem .9rem 2.6rem; margin-bottom: .6rem; cursor: pointer; }
+.total { border-top: 1px solid var(--bord); padding-top: .9rem; display: flex; justify-content: space-between; align-items: baseline; }
+.total .montant { font-family: var(--police-titre); font-size: 1.7rem; color: var(--jardin); font-weight: 700; }
+.choix-reglement .form-check { border: 1px solid var(--bord); border-radius: 14px; padding: 1rem 1rem 1rem 2.7rem; margin-bottom: .6rem; cursor: pointer; background: #fff; transition: border-color .15s ease, background .15s ease; }
 .choix-reglement .form-check:has(input:checked) { border-color: var(--jardin); background: var(--jardin-clair); }
-.mention-simulation { background: var(--sable-clair); border: 1px solid #ecdcbf; border-radius: 10px; padding: .7rem .9rem; font-size: .88rem; }
-.qr { background: #fff; border: 1px solid var(--bord); border-radius: 12px; padding: .6rem; width: 100%; max-width: 220px; image-rendering: pixelated; }
+.mention-simulation { background: var(--sable-clair); border: 1px solid #f1d6c4; border-radius: 12px; padding: .75rem 1rem; font-size: .88rem; }
+.qr { background: #fff; border: 1px solid var(--bord); border-radius: 14px; padding: .7rem; width: 100%; max-width: 220px; image-rendering: pixelated; box-shadow: var(--ombre); }
 
 .sejour { display: flex; align-items: center; gap: 1rem; }
 .sejour .date { text-align: center; }
-.sejour .date .jour { font-family: Georgia, serif; font-size: 1.25rem; font-weight: 700; }
-.sejour .fleche { flex: 1; border-top: 2px dotted var(--bord); position: relative; min-width: 2rem; }
-.sejour .fleche span { position: absolute; top: -.8rem; left: 50%; transform: translateX(-50%); background: #fff; padding: 0 .5rem; font-size: .8rem; color: var(--gris); white-space: nowrap; }
+.sejour .date .jour { font-family: var(--police-titre); font-size: 1.3rem; font-weight: 700; color: var(--jardin); }
+.sejour .fleche { flex: 1; border-top: 2px dashed var(--sable); position: relative; min-width: 2rem; opacity: .8; }
+.sejour .fleche span { position: absolute; top: -.85rem; left: 50%; transform: translateX(-50%); background: #fff; padding: 0 .6rem; font-size: .8rem; color: var(--gris); white-space: nowrap; }
 
-.ligne-reservation { padding: 1rem 1.25rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+.ligne-reservation { padding: 1.1rem 1.3rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; transition: background .15s ease; }
+.ligne-reservation:hover { background: var(--creme); }
 .ligne-reservation + .ligne-reservation { border-top: 1px solid var(--bord); }
-.ligne-reservation .pastille { width: 3.2rem; height: 3.2rem; border-radius: 12px; display: grid; place-items: center; color: #fff; font-weight: 700; font-family: Georgia, serif; flex: 0 0 auto; }
+.ligne-reservation .pastille { width: 3.3rem; height: 3.3rem; border-radius: 14px; display: grid; place-items: center; color: #fff; font-weight: 700; font-family: var(--police-titre); flex: 0 0 auto; }
 
-.formulaire-compte { max-width: 460px; }
+/* ---------- Pages compte (connexion, inscription, profil) ---------- */
+.formulaire-compte { max-width: 480px; position: relative; overflow: hidden; }
+.formulaire-compte::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: linear-gradient(90deg, var(--jardin), var(--sable)); }
 
-/* Pied de page */
-.pied { background: var(--jardin-fonce); color: rgba(255, 255, 255, .78); padding: 2.2rem 0 1.4rem; margin-top: 3rem; font-size: .92rem; }
+/* ---------- Titre des pages intérieures ---------- */
+.page-titre { padding: 2.5rem 0 1.4rem; }
+.page-titre h1 { font-size: clamp(1.9rem, 3.5vw, 2.5rem); }
+.page-titre h1::after { content: ""; display: block; width: 56px; height: 4px; border-radius: 4px; background: var(--sable); margin-top: .6rem; }
+
+/* ---------- Bandeau d'appel à réserver ---------- */
+.appel {
+  margin-top: 4rem; border-radius: 26px; padding: 2.6rem; color: #fff; position: relative; overflow: hidden;
+  background: var(--zellige), linear-gradient(120deg, var(--sable-fonce), var(--sable) 60%, #e39467);
+}
+.appel h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
+.appel .btn { background: #fff; color: var(--sable-fonce); border: 0; }
+.appel .btn:hover { background: var(--creme); }
+
+/* ---------- Pied de page ---------- */
+.pied {
+  background: var(--zellige), #0f1f4d; color: rgba(255, 255, 255, .75);
+  padding: 3rem 0 1.6rem; margin-top: 4rem; font-size: .92rem; position: relative;
+}
+.pied::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: linear-gradient(90deg, var(--sable), #e39467, var(--sable)); }
 .pied a { color: #fff; }
-.pied .nom { font-family: Georgia, serif; color: #fff; font-size: 1.2rem; }
+.pied .nom { font-family: var(--police-titre); color: #fff; font-size: 1.35rem; }
+.pied .titre-colonne { color: #fff; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; font-size: .75rem; margin-bottom: .7rem; }
+.pied .bas { border-top: 1px solid rgba(255, 255, 255, .12); margin-top: 2rem; padding-top: 1.2rem; }
 
-.page-titre { padding: 2rem 0 1rem; }
-.page-titre h1 { font-size: 2rem; }
-.text-gris { color: var(--gris) !important; }
+/* ---------- Section « Le riad » (photo + texte) ---------- */
+.riad { margin-top: 4.5rem; }
+.riad .photo { border-radius: 200px 200px var(--rayon) var(--rayon); overflow: hidden; box-shadow: var(--ombre-forte); aspect-ratio: 4 / 5; }
+.riad .photo img { width: 100%; height: 100%; object-fit: cover; }
+.riad .services { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem 1.2rem; margin-top: 1.4rem; }
+.riad .services div { display: flex; align-items: center; gap: .6rem; font-weight: 500; }
+.riad .services .icone-svg { color: var(--sable); width: 1.2rem; height: 1.2rem; }
+.credit-photos { font-size: .75rem; opacity: .6; }
+
+/* =====================================================================
+   Animations
+   - au chargement : zoom lent de la photo d'accueil, le texte arrive ligne par ligne
+   - au défilement : les blocs apparaissent en glissant (classe .apparition ajoutée par site.js)
+   - au survol : cartes qui se soulèvent, flèches des boutons qui avancent
+   ===================================================================== */
+@keyframes zoom-lent { from { transform: scale(1.15); } to { transform: scale(1); } }
+@keyframes monter { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+
+/* Bandeau : chaque élément arrive l'un après l'autre */
+.bandeau-accueil .surtitre, .bandeau-accueil h1, .bandeau-accueil .lead, .bandeau-accueil .chiffres { animation: monter .8s cubic-bezier(.2, .7, .2, 1) both; }
+.bandeau-accueil h1 { animation-delay: .12s; }
+.bandeau-accueil .lead { animation-delay: .26s; }
+.bandeau-accueil .chiffres { animation-delay: .4s; }
+.recherche-flottante { animation: monter .9s .5s cubic-bezier(.2, .7, .2, 1) both; }
+
+/* Apparition au défilement (site.js ajoute .apparition puis .visible quand le bloc entre à l'écran) */
+.apparition { opacity: 0; transform: translateY(30px); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1); transition-delay: var(--delai, 0s); }
+.apparition.visible { opacity: 1; transform: none; }
+
+/* En-tête : devient plus fin avec une ombre quand on fait défiler la page */
+.entete .navbar { transition: padding .25s ease; }
+.entete.reduit { box-shadow: 0 6px 24px rgba(20, 30, 60, .08); }
+.entete.reduit .navbar { padding-top: .25rem !important; padding-bottom: .25rem !important; }
+
+/* Boutons : la flèche avance au survol */
+.btn .fleche-btn { display: inline-block; transition: transform .2s ease; }
+.btn:hover .fleche-btn { transform: translateX(4px); }
+
+/* Atouts et étapes : petit mouvement au survol */
+.atout { transition: transform .2s ease, box-shadow .2s ease; }
+.atout:hover { transform: translateY(-4px); box-shadow: var(--ombre-forte); }
+.atout:hover .icone { background: var(--sable); color: #fff; }
+.atout .icone { transition: background .2s ease, color .2s ease; }
+.etape .numero { transition: transform .3s ease, box-shadow .3s ease; }
+.etape:hover .numero { transform: scale(1.1); box-shadow: 0 0 0 10px var(--jardin-clair); }
+
+/* Photo du riad : léger zoom au survol */
+.riad .photo img { transition: transform .8s ease; }
+.riad .photo:hover img { transform: scale(1.06); }
+
+/* Bandeau « Réserver » : reflet qui passe en boucle */
+.appel::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .18), transparent);
+  animation: reflet 5s ease-in-out infinite; pointer-events: none;
+}
+@keyframes reflet { 0%, 60% { left: -60%; } 100% { left: 130%; } }
+
+/* Accessibilité : pas d'animations si l'utilisateur les a désactivées dans son système */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .apparition { opacity: 1; transform: none; }
+}

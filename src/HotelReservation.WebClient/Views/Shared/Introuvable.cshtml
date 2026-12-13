@@ -2,7 +2,7 @@
     ViewData["Title"] = "Page introuvable";
 }
 <div class="container py-5 text-center">
-    <div class="display-4 mb-3" aria-hidden="true">🗝️</div>
+    <div class="mb-3"><img src="~/images/logo.svg" alt="" width="72" height="72" /></div>
     <h1 class="h3">Nous n'avons pas trouvé ce que vous cherchez</h1>
     <p class="text-gris">@(ViewData["Message"] as string ?? "La page demandée n'est pas disponible.")</p>
     <a class="btn btn-primary mt-2" asp-controller="Home" asp-action="Index">Retour à l'accueil</a>

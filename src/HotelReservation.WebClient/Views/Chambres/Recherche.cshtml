@@ -25,7 +25,7 @@
         @if (Model.Offres.Count == 0)
         {
             <div class="carte p-4 text-center">
-                <div class="fs-2 mb-2" aria-hidden="true">🌙</div>
+                <div class="icone-vide mb-2">@Icones.Svg("nuit")</div>
                 <p class="mb-1">Toutes les chambres correspondant à votre recherche sont prises à ces dates.</p>
                 <p class="text-gris mb-0">Essayez d'autres dates, moins de voyageurs ou retirez un filtre.</p>
             </div>
@@ -38,7 +38,7 @@
                     <partial name="_Vignette" model="offre.Type" />
                     <div class="contenu">
                         <h3 class="h4 mb-1">@offre.Type.Nom</h3>
-                        <div class="caracteristiques mb-2">👥 Jusqu'à @Affichage.Personnes(offre.Type.Capacite) · @Affichage.PrixCourt(offre.Type.PrixParNuit) / nuit</div>
+                        <div class="caracteristiques mb-2">@Icones.Svg("personnes") Jusqu'à @Affichage.Personnes(offre.Type.Capacite) · @Affichage.PrixCourt(offre.Type.PrixParNuit) / nuit</div>
                         <p class="mb-2">@offre.Type.Description</p>
                         @if (offre.ChambresLibres <= 2)
                         {

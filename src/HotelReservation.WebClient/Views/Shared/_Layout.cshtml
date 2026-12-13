@@ -24,7 +24,7 @@
     <header class="entete">
         <nav class="navbar navbar-expand-lg py-2">
             <div class="container">
-                <a class="navbar-brand" asp-controller="Home" asp-action="Index"><span class="logo" aria-hidden="true">✦</span>@hotel.Nom</a>
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index"><img src="~/images/logo.svg" alt="" class="logo" width="38" height="38" /><span class="marque"><span class="nom-marque">@hotel.Nom</span><span class="ville">Marrakech</span></span></a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
                         aria-controls="menu" aria-expanded="false" aria-label="Afficher le menu">
                     <span class="navbar-toggler-icon"></span>
@@ -44,7 +44,7 @@
                         {
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle @Actif("Compte")" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                    👤 @User.Identity!.Name
+                                    @Icones.Svg("utilisateur") @User.Identity!.Name
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li><a class="dropdown-item" asp-controller="Reservations" asp-action="Index">Mes réservations</a></li>
@@ -95,26 +95,38 @@
     <footer class="pied">
         <div class="container">
             <div class="row g-4">
-                <div class="col-md-5">
-                    <div class="nom mb-1">@hotel.Nom</div>
-                    <div>@hotel.Adresse</div>
+                <div class="col-lg-4">
+                    <div class="nom mb-2 d-flex align-items-center gap-2"><img src="~/images/logo.svg" alt="" width="34" height="34" />@hotel.Nom</div>
+                    <p class="mb-0">Un riad moderne au cœur de Marrakech. Réservez en ligne, payez en toute sécurité et recevez votre QR code d'arrivée.</p>
                 </div>
-                <div class="col-md-4">
+                <div class="col-sm-6 col-lg-3 offset-lg-1">
+                    <div class="titre-colonne">Nous trouver</div>
+                    <div class="ligne-contact">@Icones.Svg("lieu") @hotel.Adresse</div>
                     @if (!string.IsNullOrEmpty(hotel.Telephone))
                     {
-                        <div>Tél. <a href="tel:@hotel.Telephone.Replace(" ", "")">@hotel.Telephone</a></div>
+                        <div class="ligne-contact">@Icones.Svg("telephone") <a href="tel:@hotel.Telephone.Replace(" ", "")">@hotel.Telephone</a></div>
                     }
                     @if (!string.IsNullOrEmpty(hotel.Email))
                     {
-                        <div><a href="mailto:@hotel.Email">@hotel.Email</a></div>
+                        <div class="ligne-contact">@Icones.Svg("email") <a href="mailto:@hotel.Email">@hotel.Email</a></div>
                     }
                 </div>
-                <div class="col-md-3 text-md-end">
-                    <div><a asp-controller="Chambres" asp-action="Recherche">Réserver une chambre</a></div>
+                <div class="col-sm-6 col-lg-2">
+                    <div class="titre-colonne">Séjourner</div>
+                    <div><a asp-controller="Chambres" asp-action="Index">Nos chambres</a></div>
+                    <div><a asp-controller="Chambres" asp-action="Recherche">Disponibilités</a></div>
+                    <div><a asp-controller="Reservations" asp-action="Index">Mes réservations</a></div>
+                </div>
+                <div class="col-sm-6 col-lg-2">
+                    <div class="titre-colonne">Infos</div>
+                    <div><a asp-controller="Compte" asp-action="Inscription">Créer un compte</a></div>
                     <div><a asp-controller="Home" asp-action="Privacy">Vos données personnelles</a></div>
                 </div>
             </div>
-            <div class="small mt-4 opacity-75">&copy; @DateTime.Now.Year @hotel.Nom. Annulation gratuite en ligne jusqu'à la veille de l'arrivée.</div>
+            <div class="bas d-flex flex-wrap justify-content-between gap-2 small">
+                <span>&copy; @DateTime.Now.Year @hotel.Nom. Tous les prix sont en dirhams (DH). <span class="credit-photos">Photos : Unsplash.</span></span>
+                <span>Annulation gratuite en ligne jusqu'à la veille de l'arrivée.</span>
+            </div>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

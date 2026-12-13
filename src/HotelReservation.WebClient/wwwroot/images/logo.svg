@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Hôtel Les Jardins">
+  <!-- Logo : une arche marocaine (porte de riad) avec une étoile à 8 branches -->
+  <path d="M10 60V30a22 22 0 0 1 44 0v30z" fill="#1f3c88"/>
+  <path d="M17 60V31a15 15 0 0 1 30 0v29z" fill="none" stroke="#c8693e" stroke-width="3"/>
+  <g transform="translate(32 33)" fill="#f3c3a6">
+    <rect x="-7" y="-7" width="14" height="14"/>
+    <rect x="-7" y="-7" width="14" height="14" transform="rotate(45)"/>
+  </g>
+  <circle cx="32" cy="33" r="3" fill="#1f3c88"/>
+</svg>

@@ -47,7 +47,7 @@
                     @if (r.Statut != StatutReservation.Annulee)
                     {
                         <dt class="col-sm-5">Reste à payer</dt>
-                        <dd class="col-sm-7">@(Model.SoldeRestant > 0 ? Affichage.Prix(Model.SoldeRestant) : "Rien, tout est réglé ✔")</dd>
+                        <dd class="col-sm-7">@(Model.SoldeRestant > 0 ? Affichage.Prix(Model.SoldeRestant) : "Rien, tout est réglé")</dd>
                     }
                 </dl>
             </div>

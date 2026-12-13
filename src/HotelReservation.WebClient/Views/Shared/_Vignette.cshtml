@@ -1,12 +1,23 @@
 @model TypeChambre
+@inject IWebHostEnvironment Env
 @{
-    var teinte = Affichage.Teinte(Model.Nom);
+    // Une des 4 ambiances de couleur du design (bleu, terracotta, vert, violet), selon l'identifiant du type.
+    var ambiance = $"ambiance-{Model.Id % 4}";
+    // Photo : celle choisie dans le back office (ImageUrl), sinon une photo par défaut selon le nom du type
+    // (wwwroot/images/chambres/simple.jpg, double.jpg...), sinon le fond de couleur avec l'icône de lit.
+    var photo = Model.ImageUrl;
+    if (string.IsNullOrWhiteSpace(photo))
+    {
+        var fichier = $"images/chambres/{Model.Nom.Trim().ToLowerInvariant()}.jpg";
+        if (System.IO.File.Exists(System.IO.Path.Combine(Env.WebRootPath, fichier)))
+            photo = "/" + fichier;
+    }
     var etiquette = ViewData["Etiquette"] as string;
 }
-<div class="vignette" style="background: linear-gradient(135deg, hsl(@teinte 32% 34%), hsl(@((teinte + 40) % 360) 38% 52%));">
-    @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+<div class="vignette @ambiance">
+    @if (!string.IsNullOrWhiteSpace(photo))
     {
-        <img src="@Model.ImageUrl" alt="Chambre @Model.Nom" loading="lazy" />
+        <img src="@photo" alt="Chambre @Model.Nom" loading="lazy" />
     }
     else
     {
