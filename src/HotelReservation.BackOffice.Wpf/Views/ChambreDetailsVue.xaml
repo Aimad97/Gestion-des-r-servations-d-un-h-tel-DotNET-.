@@ -1,0 +1,80 @@
+<UserControl x:Class="HotelReservation.BackOffice.Wpf.Views.ChambreDetailsVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:i="clr-namespace:HotelReservation.BackOffice.Wpf.Infrastructure"
+             xmlns:v="clr-namespace:HotelReservation.BackOffice.Wpf.Views">
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Style="{StaticResource Carte}" Margin="0,0,0,12">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                    <Button Content="{Binding TexteBascule}" Command="{Binding BasculerServiceCommand}" Margin="0,0,8,0" />
+                    <Button Content="Modifier" Command="{Binding ModifierCommand}" Margin="0,0,8,0"
+                            Visibility="{Binding EstAdministrateur, Converter={StaticResource Visible}}" />
+                    <Button Content="Supprimer" Style="{StaticResource BoutonDanger}" Command="{Binding SupprimerCommand}"
+                            Visibility="{Binding EstAdministrateur, Converter={StaticResource Visible}}" />
+                </StackPanel>
+                <UniformGrid Columns="5" HorizontalAlignment="Left">
+                    <StackPanel Margin="0,0,32,0">
+                        <TextBlock Text="Type" Style="{StaticResource Libelle}" />
+                        <TextBlock Text="{Binding Chambre.TypeChambre.Nom}" FontWeight="SemiBold" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,32,0">
+                        <TextBlock Text="Étage" Style="{StaticResource Libelle}" />
+                        <TextBlock Text="{Binding Chambre.Etage}" FontWeight="SemiBold" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,32,0">
+                        <TextBlock Text="Capacité" Style="{StaticResource Libelle}" />
+                        <TextBlock Text="{Binding Chambre.TypeChambre.Capacite, StringFormat={}{0} personne(s)}" FontWeight="SemiBold" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,32,0">
+                        <TextBlock Text="Prix / nuit" Style="{StaticResource Libelle}" />
+                        <TextBlock Text="{Binding Chambre.TypeChambre.PrixParNuit, Converter={StaticResource Prix}}" FontWeight="SemiBold" />
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="État" Style="{StaticResource Libelle}" />
+                        <Border CornerRadius="10" Padding="9,2" HorizontalAlignment="Left" Background="{Binding Chambre.EstDisponible, Converter={StaticResource Ton}}">
+                            <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{Binding Chambre.EstDisponible, Converter={StaticResource Ton}, ConverterParameter=texte}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="En service" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Chambre.EstDisponible}" Value="False">
+                                                <Setter Property="Text" Value="Hors service" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Border>
+                    </StackPanel>
+                </UniformGrid>
+            </DockPanel>
+        </Border>
+
+        <Border Style="{StaticResource Carte}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Réservations de la chambre" Style="{StaticResource TitreCarte}" />
+                <v:Pagination DockPanel.Dock="Bottom" DataContext="{Binding Reservations}" />
+                <DataGrid ItemsSource="{Binding Reservations.Elements}" i:TriGrille.Liste="{Binding Reservations}" i:DoubleClic.Commande="{Binding OuvrirReservationCommand}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="N°" Binding="{Binding Id}" SortMemberPath="Id" Width="70" />
+                        <DataGridTextColumn Header="Client" Binding="{Binding Client}" SortMemberPath="Client" Width="2*" />
+                        <DataGridTemplateColumn Header="Séjour" SortMemberPath="DateDebut" Width="2*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock VerticalAlignment="Center"><Run Text="{Binding DateDebut, Converter={StaticResource Date}, Mode=OneWay}" /> → <Run Text="{Binding DateFin, Converter={StaticResource Date}, Mode=OneWay}" /></TextBlock>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="Statut" SortMemberPath="Statut" Width="115">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate><ContentControl Style="{StaticResource Badge}" Content="{Binding Statut}" /></DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Prix" Binding="{Binding PrixTotal, Converter={StaticResource Prix}}" SortMemberPath="PrixTotal" Width="110" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+    </DockPanel>
+</UserControl>

@@ -1,0 +1,158 @@
+<Window x:Class="HotelReservation.BackOffice.Wpf.Views.FenetrePrincipale"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Style="{StaticResource Fenetre}"
+        Title="{Binding NomHotel, StringFormat={}{0} - Back-office}"
+        Width="1360" Height="860" MinWidth="1040" MinHeight="640"
+        WindowStartupLocation="CenterScreen" WindowState="Maximized">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="248" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- ===== Menu latéral ===== -->
+        <Border Background="{StaticResource Surface}" BorderBrush="{StaticResource Trait}" BorderThickness="0,0,1,0">
+            <DockPanel Margin="14,18">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="4,0,0,22">
+                    <Border Background="{StaticResource Citron}" CornerRadius="10" Width="38" Height="38">
+                        <TextBlock Text="&#xE80F;" Style="{StaticResource Icone}" FontSize="18" HorizontalAlignment="Center" />
+                    </Border>
+                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding NomHotel}" FontWeight="SemiBold" FontSize="14.5" TextTrimming="CharacterEllipsis" MaxWidth="160" />
+                        <TextBlock Text="Back-office" Style="{StaticResource Discret}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Bottom">
+                    <Button Style="{StaticResource BoutonCitron}" Command="{Binding NouvelleReservationCommand}" HorizontalAlignment="Stretch" Margin="0,0,0,14" Padding="14,9">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE710;" Style="{StaticResource Icone}" FontSize="13" Margin="0,0,8,0" />
+                            <TextBlock Text="Réserver" />
+                        </StackPanel>
+                    </Button>
+                    <Border Background="{StaticResource MenthePale}" CornerRadius="12" Padding="12">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Border Background="{StaticResource Foret}" CornerRadius="17" Width="34" Height="34">
+                                    <TextBlock Text="{Binding Session.Initiales}" Foreground="White" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Session.NomComplet}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="140" />
+                                    <TextBlock Text="{Binding Session.LibelleRole}" Style="{StaticResource Discret}" />
+                                </StackPanel>
+                            </StackPanel>
+                            <Button Style="{StaticResource BoutonLien}" Command="{Binding ChangerMotDePasseCommand}" HorizontalAlignment="Left" Margin="0,10,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE8D7;" Style="{StaticResource Icone}" FontSize="13" Margin="0,0,8,0" />
+                                    <TextBlock Text="Changer mon mot de passe" />
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource BoutonLien}" Command="{Binding OuvrirLogsCommand}" HorizontalAlignment="Left">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE9F9;" Style="{StaticResource Icone}" FontSize="13" Margin="0,0,8,0" />
+                                    <TextBlock Text="Fichiers logs" />
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource BoutonLien}" Command="{Binding SeDeconnecterCommand}" HorizontalAlignment="Left" Foreground="{StaticResource Rouge}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xF3B1;" Style="{StaticResource Icone}" FontSize="13" Margin="0,0,8,0" />
+                                    <TextBlock Text="Se déconnecter" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <ListBox ItemsSource="{Binding MenuVisible}" SelectedItem="{Binding MenuSelectionne}" PreviewMouseLeftButtonDown="Menu_ClicRubrique"
+                         BorderThickness="0" Background="Transparent" ItemContainerStyle="{StaticResource ElementMenu}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" Foreground="{StaticResource Encre}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel>
+                                <TextBlock Text="{Binding Icone}" Style="{StaticResource Icone}" Margin="0,0,12,0" />
+                                <TextBlock Text="{Binding Titre}" FontSize="14" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- ===== Contenu ===== -->
+        <DockPanel Grid.Column="1">
+            <!-- Barre du haut : retour, titre, recherche rapide, alertes. -->
+            <Border DockPanel.Dock="Top" Padding="28,16,28,8">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Border Background="{StaticResource Surface}" BorderBrush="{StaticResource Trait}" BorderThickness="1" CornerRadius="10" Width="300" Margin="0,0,10,0">
+                            <DockPanel>
+                                <TextBlock Text="&#xE721;" Style="{StaticResource Icone}" FontSize="13" Margin="12,0,4,0" Foreground="{StaticResource EncreDouce}" />
+                                <TextBox Text="{Binding RechercheGlobale, UpdateSourceTrigger=PropertyChanged}" BorderThickness="0" Background="Transparent"
+                                         ToolTip="Numéro de réservation, client, e-mail ou chambre (Entrée)">
+                                    <TextBox.InputBindings>
+                                        <KeyBinding Key="Enter" Command="{Binding RechercherCommand}" />
+                                    </TextBox.InputBindings>
+                                </TextBox>
+                            </DockPanel>
+                        </Border>
+                        <Button Command="{Binding VoirAlertesCommand}" ToolTip="Alertes non lues" Padding="12,7">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xEA8F;" Style="{StaticResource Icone}" FontSize="15" />
+                                <Border Background="{StaticResource Rouge}" CornerRadius="9" MinWidth="18" Padding="5,0" Margin="6,0,0,0"
+                                        Visibility="{Binding AlertesNonLues, Converter={StaticResource Visible}}">
+                                    <TextBlock Text="{Binding AlertesNonLues}" Foreground="White" FontSize="11.5" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                </Border>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource BoutonLigne}" Command="{Binding Navigation.PageCourante.RevenirCommand}" ToolTip="Retour" Margin="0,0,12,0"
+                                Visibility="{Binding Navigation.PeutRevenir, Converter={StaticResource Visible}}">
+                            <TextBlock Text="&#xE72B;" Style="{StaticResource Icone}" FontSize="13" />
+                        </Button>
+                        <TextBlock Text="{Binding Navigation.PageCourante.Titre}" Style="{StaticResource Titre}" />
+                        <TextBlock Text="Chargement…" Style="{StaticResource Discret}" VerticalAlignment="Center" Margin="14,4,0,0"
+                                   Visibility="{Binding Navigation.PageCourante.Occupe, Converter={StaticResource Visible}}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Bandeau de message (succès / erreur). -->
+            <Border DockPanel.Dock="Top" Margin="28,4,28,6" CornerRadius="10" Padding="14,10"
+                    Visibility="{Binding Notifications.Visible, Converter={StaticResource Visible}}">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="{StaticResource Menthe}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Notifications.EstErreur}" Value="True">
+                                <Setter Property="Background" Value="{StaticResource RougePale}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource BoutonLien}" Command="{Binding Notifications.FermerCommand}" ToolTip="Fermer">
+                        <TextBlock Text="&#xE711;" Style="{StaticResource Icone}" FontSize="11" Foreground="{StaticResource Encre}" />
+                    </Button>
+                    <TextBlock Text="{Binding Notifications.Message}" TextWrapping="Wrap" VerticalAlignment="Center">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="{StaticResource ForetFonce}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Notifications.EstErreur}" Value="True">
+                                        <Setter Property="Foreground" Value="{StaticResource Rouge}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </DockPanel>
+            </Border>
+
+            <!-- Écran courant, affiché par son DataTemplate. -->
+            <ContentControl Content="{Binding Navigation.PageCourante}" Margin="28,8,28,24" Focusable="False" />
+        </DockPanel>
+    </Grid>
+</Window>

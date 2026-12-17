@@ -1,0 +1,28 @@
+<UserControl x:Class="HotelReservation.BackOffice.Wpf.Views.ModifierReservationVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <TextBlock Margin="0,0,0,16" Style="{StaticResource Discret}" FontSize="13.5">
+            <Run Text="Client :" /> <Run Text="{Binding Client, Mode=OneWay}" FontWeight="SemiBold" Foreground="{StaticResource Encre}" />
+        </TextBlock>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <StackPanel Style="{StaticResource BlocChamp}">
+                <TextBlock Text="Arrivée" Style="{StaticResource Libelle}" />
+                <DatePicker SelectedDate="{Binding DateDebut}" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Style="{StaticResource BlocChamp}">
+                <TextBlock Text="Départ" Style="{StaticResource Libelle}" />
+                <DatePicker SelectedDate="{Binding DateFin}" />
+            </StackPanel>
+        </Grid>
+        <StackPanel Style="{StaticResource BlocChamp}">
+            <TextBlock Text="Chambre" Style="{StaticResource Libelle}" />
+            <ComboBox ItemsSource="{Binding Chambres}" SelectedValue="{Binding ChambreId}" />
+        </StackPanel>
+        <TextBlock Style="{StaticResource Discret}" TextWrapping="Wrap"
+                   Text="Le prix est recalculé. Si le séjour coûte moins cher, le trop-perçu est indiqué après l'enregistrement." />
+    </StackPanel>
+</UserControl>

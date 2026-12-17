@@ -1,0 +1,31 @@
+<Window x:Class="HotelReservation.BackOffice.Wpf.Views.FenetreFormulaire"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Style="{StaticResource Fenetre}"
+        Width="520" SizeToContent="Height" MaxHeight="760"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize" ShowInTaskbar="False">
+    <Window.InputBindings>
+        <KeyBinding Key="Escape" Command="{Binding AnnulerCommand}" />
+    </Window.InputBindings>
+    <!-- Fenêtre modale générique : le formulaire (ViewModel) est affiché par son DataTemplate (App.xaml). -->
+    <DockPanel Margin="24">
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Titre}" Style="{StaticResource Titre}" FontSize="20" Margin="0,0,0,18" />
+
+        <StackPanel DockPanel.Dock="Bottom">
+            <Border Background="{StaticResource RougePale}" CornerRadius="8" Padding="10,8" Margin="0,0,0,14"
+                    Visibility="{Binding ErreurGlobale, Converter={StaticResource Visible}}">
+                <TextBlock Text="{Binding ErreurGlobale}" Foreground="{StaticResource Rouge}" TextWrapping="Wrap" />
+            </Border>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Annuler" Command="{Binding AnnulerCommand}" Margin="0,0,8,0" />
+                <Button Content="{Binding TexteBouton}" Style="{StaticResource BoutonPrincipal}" IsDefault="True" Command="{Binding EnregistrerCommand}" />
+            </StackPanel>
+        </StackPanel>
+
+        <Border Style="{StaticResource Carte}" Margin="0,0,0,16">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ContentPresenter Content="{Binding}" />
+            </ScrollViewer>
+        </Border>
+    </DockPanel>
+</Window>

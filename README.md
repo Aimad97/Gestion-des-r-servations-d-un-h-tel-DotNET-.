@@ -2,7 +2,7 @@
 
 L'hôtel a besoin d'un système unifié pour gérer ses réservations, ses chambres et ses clients, et pour permettre aux clients de réserver en ligne. L'application remplace une gestion manuelle (papier/tableur) par un outil numérique fiable, traçable et rapide.
 
-Application en .NET 10 (LTS) : un back office pour les administrateurs et employés, et un site web pour les clients.
+Application en .NET 10 (LTS) : un back-office de bureau (WPF) pour les administrateurs et employés, et un site web (ASP.NET Core MVC) pour les clients, conformément au cahier des charges (« WPF ou WinUI pour la partie Back-office (Desktop) », « ASP.Net Core MVC pour la partie Front-office (Web) »).
 
 ## Structure de la solution
 
@@ -10,16 +10,18 @@ Application en .NET 10 (LTS) : un back office pour les administrateurs et employ
 |---|---|---|
 | `HotelReservation.Data` | Bibliothèque de classes | Entités (Utilisateur, Client, TypeChambre, Chambre, Reservation, Paiement, Alerte), énumérations, `DbContext` EF Core et migrations |
 | `HotelReservation.Services` | Bibliothèque de classes | Logique métier : réservations, disponibilité, paiements, QR code, bon PDF, e-mails, import/export |
-| `HotelReservation.BackOffice` | ASP.NET Core MVC | Gestion administrative (administrateur, employé / réceptionniste) |
+| `HotelReservation.BackOffice.Wpf` | WPF (.NET 10, MVVM) | **Back-office de bureau** : gestion administrative (administrateur, employé / réceptionniste) |
+| `HotelReservation.BackOffice` | ASP.NET Core MVC | Ancienne version web du back-office, conservée (mêmes fonctions) |
 | `HotelReservation.WebClient` | ASP.NET Core MVC | Réservation en ligne pour les clients |
 
-Références : `Services → Data`, `BackOffice → Services, Data`, `WebClient → Services, Data`.
+Références : `Services → Data`, `BackOffice.Wpf → Services, Data`, `BackOffice → Services, Data`, `WebClient → Services, Data`.
 
 ```
 HotelReservation.sln
 src/
   HotelReservation.Data/        Entities/ Enums/ Context/ Migrations/
   HotelReservation.Services/    Interfaces/ Implementations/ Models/ Exceptions/ Options/
+  HotelReservation.BackOffice.Wpf/ Views/ ViewModels/ Infrastructure/ Themes/
   HotelReservation.BackOffice/
   HotelReservation.WebClient/
 tests/
@@ -38,6 +40,9 @@ tests/
 | Services | `BCrypt.Net-Next` | Hacher les mots de passe |
 | Services | `ClosedXML` | Importer / exporter les données (Excel) |
 | BackOffice, WebClient | `Microsoft.EntityFrameworkCore.Design` | Outils EF Core au démarrage |
+| BackOffice.Wpf | `CommunityToolkit.Mvvm` | MVVM : `ObservableObject`, `[ObservableProperty]`, `[RelayCommand]`, validation |
+| BackOffice.Wpf | `Microsoft.Extensions.Hosting` | Configuration (appsettings.json) et injection de dépendances |
+| BackOffice.Wpf | `Serilog.Extensions.Hosting`, `Serilog.Sinks.File`, `Serilog.Settings.Configuration` | Fichiers logs |
 
 QuestPDF demande de déclarer la licence au démarrage (`QuestPDF.Settings.License = LicenseType.Community;`), gratuite pour les projets étudiants.
 
@@ -52,7 +57,7 @@ QuestPDF demande de déclarer la licence au démarrage (`QuestPDF.Settings.Licen
 ```bash
 dotnet restore
 dotnet build
-dotnet run --project src/HotelReservation.BackOffice
+dotnet run --project src/HotelReservation.BackOffice.Wpf   # back-office de bureau (Windows)
 dotnet run --project src/HotelReservation.WebClient
 ```
 
@@ -150,9 +155,48 @@ dotnet user-secrets set "Email:ExpediteurEmail" "votre.adresse@gmail.com" --proj
 
 Si l'envoi échoue, la réservation reste valide et une alerte « EchecEmail » apparaît dans le back office.
 
-## Back office (HotelReservation.BackOffice)
+## Back-office de bureau (HotelReservation.BackOffice.Wpf)
 
-Application ASP.NET Core MVC réservée au personnel, entièrement en français.
+Application **WPF** (Windows, .NET 10) réservée au personnel, entièrement en français, construite selon le modèle **MVVM**
+avec CommunityToolkit.Mvvm. Elle réutilise **tels quels** les projets `Data` et `Services` et la même base MySQL que le
+site client : une réservation faite sur le site apparaît dans le back-office (le compteur d'alertes se met à jour chaque minute).
+
+Lancement : dans Visual Studio, clic droit sur `HotelReservation.BackOffice.Wpf` → « Définir comme projet de démarrage »
+puis F5 (le profil de `Properties/launchSettings.json` met `DOTNET_ENVIRONMENT=Development`, donc les données de
+démonstration sont créées dans une base vide). En ligne de commande : `dotnet run --project src/HotelReservation.BackOffice.Wpf`.
+La chaîne de connexion MySQL se règle dans `src/HotelReservation.BackOffice.Wpf/appsettings.json` (comme pour les projets web).
+
+| Écran | Fonctions |
+|---|---|
+| Connexion | E-mail + mot de passe (BCrypt), blocage 15 min après 5 échecs, rôles Administrateur / Réceptionniste |
+| Tableau de bord | Réservations en attente, arrivées et départs du jour, encaissé du mois, chambres ce soir, graphique d'occupation sur 14 nuits, dernières alertes |
+| Réservations | Recherche (n°, client, e-mail, chambre), filtres statut et période, tri par colonne, pagination, export Excel |
+| Fiche réservation | Séjour, QR code, paiements ; modifier, confirmer, annuler, arrivée (check-in), départ (check-out), encaisser, valider un virement, bon de réservation et reçus PDF |
+| Nouvelle réservation | Client (ou nouveau client), dates, personnes, type, tri ; liste paginée des chambres libres avec prix du séjour |
+| Réception | Champ prêt pour un lecteur de QR code (ou n° de réservation), arrivées et départs du jour |
+| Clients | Recherche, filtre, tri, pagination, création au guichet (mot de passe provisoire), fiche et historique, export Excel |
+| Paiements | Filtres statut, mode, période et texte ; total encaissé ; valider / échec ; reçu PDF ; export Excel |
+| Chambres, types de chambres | Filtres (type, état, libres/occupées ce soir), mise hors service ; création, modification, suppression (administrateur) |
+| Personnel | Comptes du personnel, rôle, réinitialisation du mot de passe (administrateur) |
+| Alertes | Filtre par type, non lues, recherche, tri, pagination ; marquer comme lue |
+
+Organisation du code :
+
+- `Views/` : fenêtres et écrans XAML (une vue par écran, aucun traitement dans le code-behind) ;
+- `ViewModels/` : un ViewModel par écran (`PageBase`) ou formulaire modal (`FormulaireBase`, validation DataAnnotations) ;
+- `Infrastructure/` : navigation entre écrans, session de l'employé connecté, accès aux Services (`Metier` : un `DbContext`
+  par opération), liste paginée et triable (`ListePaginee<T>`), convertisseurs, boîtes de dialogue ;
+- `Themes/Styles.xaml` : couleurs et styles (mêmes couleurs que la version web).
+
+**Fichiers logs** : l'application écrit un fichier par jour dans `logs/backoffice-AAAAMMJJ.log`, à côté de l'exécutable
+(`bin/Debug/net10.0-windows/logs/`) : connexions et échecs de connexion, créations, annulations, paiements, suppressions,
+exports et erreurs. Le menu « Fichiers logs » (en bas à gauche) ouvre ce dossier.
+
+Les fonctions et les règles sont les mêmes que dans la version web décrite ci-dessous (rôles, arrivée et départ).
+
+## Back office web (HotelReservation.BackOffice)
+
+Première version du back-office, en ASP.NET Core MVC, conservée dans la solution. Elle est réservée au personnel et entièrement en français.
 
 ### Premier démarrage
 
@@ -248,3 +292,4 @@ et parcourent les pages comme un navigateur : recherche, inscription, réservati
 - [x] 3. Couche métier (Services) : réservations, chambres, clients, utilisateurs, paiements, alertes, e-mails + tests unitaires
 - [x] 4. Back office (MVC) : connexion et rôles, chambres et types, réservations (arrivée / départ), clients, paiements (reçu PDF), alertes, personnel, tableau de bord, exports Excel
 - [x] 5. Site client (MVC) : catalogue, recherche de disponibilités, compte client, réservation, paiement en ligne simulé, QR code et bon PDF, annulation + tests d'intégration
+- [x] 6. Back-office de bureau en WPF (MVVM), comme demandé par le cahier des charges : toutes les fonctions du back office, recherche, filtrage, tri et pagination, exports PDF/Excel, fichiers logs

@@ -1,0 +1,188 @@
+<UserControl x:Class="HotelReservation.BackOffice.Wpf.Views.ReservationDetailsVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <Style x:Key="Cle" TargetType="TextBlock" BasedOn="{StaticResource Discret}">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Margin" Value="0,5,16,5" />
+        </Style>
+        <Style x:Key="Val" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,5" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <!-- Statut et actions du cycle de vie -->
+            <Border Style="{StaticResource Carte}" Margin="0,0,0,12" Padding="16,12">
+                <DockPanel>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <ContentControl Style="{StaticResource Badge}" Content="{Binding Reservation.Statut}" />
+                        <TextBlock Text="Client arrivé" Style="{StaticResource Discret}" Margin="12,0,0,0" VerticalAlignment="Center"
+                                   Visibility="{Binding Reservation.DateArrivee, Converter={StaticResource Visible}}" />
+                    </StackPanel>
+                    <WrapPanel HorizontalAlignment="Right">
+                        <Button Content="Enregistrer l'arrivée" Style="{StaticResource BoutonPrincipal}" Margin="6,0,0,0" Command="{Binding ArriveeCommand}"
+                                Visibility="{Binding PeutEnregistrerArrivee, Converter={StaticResource Visible}}" />
+                        <Button Content="Enregistrer le départ" Style="{StaticResource BoutonPrincipal}" Margin="6,0,0,0" Command="{Binding DepartCommand}"
+                                Visibility="{Binding PeutEnregistrerDepart, Converter={StaticResource Visible}}" />
+                        <Button Content="Confirmer" Style="{StaticResource BoutonCitron}" Margin="6,0,0,0" Command="{Binding ConfirmerCommand}"
+                                Visibility="{Binding PeutEtreConfirmee, Converter={StaticResource Visible}}" />
+                        <Button Content="Modifier" Margin="6,0,0,0" Command="{Binding ModifierCommand}"
+                                Visibility="{Binding PeutEtreModifiee, Converter={StaticResource Visible}}" />
+                        <Button Margin="6,0,0,0" Command="{Binding TelechargerBonCommand}"
+                                Visibility="{Binding PeutTelechargerBon, Converter={StaticResource Visible}}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE896;" Style="{StaticResource Icone}" FontSize="13" Margin="0,0,8,0" />
+                                <TextBlock Text="Bon de réservation (PDF)" />
+                            </StackPanel>
+                        </Button>
+                        <Button Content="Annuler la réservation" Style="{StaticResource BoutonDanger}" Margin="6,0,0,0" Command="{Binding AnnulerCommand}"
+                                Visibility="{Binding PeutEtreAnnulee, Converter={StaticResource Visible}}" />
+                    </WrapPanel>
+                </DockPanel>
+            </Border>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="5*" />
+                    <ColumnDefinition Width="7*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Séjour -->
+                <StackPanel Margin="0,0,12,0">
+                    <Border Style="{StaticResource Carte}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="Séjour" Style="{StaticResource TitreCarte}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
+                                    <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Text="Client" Style="{StaticResource Cle}" />
+                                <StackPanel Grid.Row="0" Grid.Column="1">
+                                    <Button Content="{Binding NomClient}" Style="{StaticResource BoutonLien}" HorizontalAlignment="Left" Padding="0,5" Command="{Binding OuvrirClientCommand}" />
+                                    <TextBlock Text="{Binding Reservation.Client.Email}" Style="{StaticResource Discret}" />
+                                    <TextBlock Text="{Binding Reservation.Client.Telephone}" Style="{StaticResource Discret}" />
+                                </StackPanel>
+                                <TextBlock Grid.Row="1" Text="Chambre" Style="{StaticResource Cle}" />
+                                <Button Grid.Row="1" Grid.Column="1" Content="{Binding DescriptionChambre}" Style="{StaticResource BoutonLien}" HorizontalAlignment="Left" Padding="0,5"
+                                        Command="{Binding OuvrirChambreCommand}" />
+                                <TextBlock Grid.Row="2" Text="Arrivée" Style="{StaticResource Cle}" />
+                                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Reservation.DateDebut, Converter={StaticResource Date}}" Style="{StaticResource Val}" />
+                                <TextBlock Grid.Row="3" Text="Départ" Style="{StaticResource Cle}" />
+                                <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Reservation.DateFin, Converter={StaticResource Date}}" Style="{StaticResource Val}" />
+                                <TextBlock Grid.Row="4" Text="Client arrivé le" Style="{StaticResource Cle}"
+                                           Visibility="{Binding Reservation.DateArrivee, Converter={StaticResource Visible}}" />
+                                <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Reservation.DateArrivee, Converter={StaticResource Date}, ConverterParameter=heure}" Style="{StaticResource Val}"
+                                           Visibility="{Binding Reservation.DateArrivee, Converter={StaticResource Visible}}" />
+                                <TextBlock Grid.Row="5" Text="Nuits" Style="{StaticResource Cle}" />
+                                <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding DetailPrix}" Style="{StaticResource Val}" />
+                                <TextBlock Grid.Row="6" Text="Prix total" Style="{StaticResource Cle}" />
+                                <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding PrixTotal, Converter={StaticResource Prix}}" Style="{StaticResource Val}" FontSize="15" />
+                                <TextBlock Grid.Row="7" Text="Payé" Style="{StaticResource Cle}" />
+                                <TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding Paye, Converter={StaticResource Prix}}" Style="{StaticResource Val}" Foreground="{StaticResource Foret}" />
+                                <TextBlock Grid.Row="8" Text="Reste à payer" Style="{StaticResource Cle}" />
+                                <TextBlock Grid.Row="8" Grid.Column="1" Text="{Binding Reste, Converter={StaticResource Prix}}" Style="{StaticResource Val}" Foreground="{StaticResource Rouge}" />
+                                <TextBlock Grid.Row="9" Text="Créée le" Style="{StaticResource Cle}" />
+                                <TextBlock Grid.Row="9" Grid.Column="1" Text="{Binding Reservation.DateCreation, Converter={StaticResource Date}, ConverterParameter=heure}" Style="{StaticResource Val}" FontWeight="Normal" />
+                                <TextBlock Grid.Row="10" Text="Suivie par" Style="{StaticResource Cle}" Visibility="{Binding Reservation.Employe, Converter={StaticResource Visible}}" />
+                                <TextBlock Grid.Row="10" Grid.Column="1" Style="{StaticResource Val}" FontWeight="Normal" Visibility="{Binding Reservation.Employe, Converter={StaticResource Visible}}">
+                                    <Run Text="{Binding Reservation.Employe.Prenom, Mode=OneWay}" /> <Run Text="{Binding Reservation.Employe.Nom, Mode=OneWay}" />
+                                </TextBlock>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Carte}" Visibility="{Binding QrCode, Converter={StaticResource Visible}}">
+                        <StackPanel>
+                            <TextBlock Text="QR code" Style="{StaticResource TitreCarte}" />
+                            <Image Source="{Binding QrCode, Converter={StaticResource ImagePng}}" Width="180" Height="180" HorizontalAlignment="Left"
+                                   RenderOptions.BitmapScalingMode="NearestNeighbor" />
+                            <TextBlock Text="{Binding Reservation.QrCodeData}" Style="{StaticResource Discret}" TextWrapping="Wrap" Margin="0,8,0,0" FontSize="11" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Paiements -->
+                <StackPanel Grid.Column="1">
+                    <Border Style="{StaticResource Carte}" Margin="0,0,0,12" Visibility="{Binding PeutRecevoirPaiement, Converter={StaticResource Visible}}">
+                        <StackPanel>
+                            <TextBlock Text="Encaisser un paiement" Style="{StaticResource TitreCarte}" />
+                            <WrapPanel>
+                                <StackPanel Margin="0,0,10,0">
+                                    <TextBlock Text="Montant (DH)" Style="{StaticResource Libelle}" />
+                                    <TextBox Text="{Binding MontantSaisi, UpdateSourceTrigger=PropertyChanged}" Width="130" />
+                                </StackPanel>
+                                <StackPanel Margin="0,0,10,0">
+                                    <TextBlock Text="Mode de paiement" Style="{StaticResource Libelle}" />
+                                    <ComboBox ItemsSource="{Binding ModesPaiement}" SelectedValue="{Binding ModePaiement}" Width="160" />
+                                </StackPanel>
+                                <CheckBox Content="Paiement reçu" IsChecked="{Binding PaiementRecu}" VerticalAlignment="Bottom" Margin="0,0,14,8"
+                                          ToolTip="Décochez pour un virement à valider plus tard." />
+                                <Button Content="Enregistrer le paiement" Style="{StaticResource BoutonPrincipal}" VerticalAlignment="Bottom" Command="{Binding PayerCommand}" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Carte}">
+                        <StackPanel>
+                            <TextBlock Text="Paiements" Style="{StaticResource TitreCarte}" />
+                            <TextBlock Text="Aucun paiement." Style="{StaticResource Discret}"
+                                       Visibility="{Binding Paiements.Count, Converter={StaticResource Visible}, ConverterParameter=inverse}" />
+                            <DataGrid ItemsSource="{Binding Paiements}" Visibility="{Binding Paiements.Count, Converter={StaticResource Visible}}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="N°" Binding="{Binding Id}" Width="55" />
+                                    <DataGridTextColumn Header="Date" Binding="{Binding DatePaiement, Converter={StaticResource Date}, ConverterParameter=heure}" Width="130" />
+                                    <DataGridTextColumn Header="Mode" Binding="{Binding ModePaiement, Converter={StaticResource LibelleConverter}}" Width="*" />
+                                    <DataGridTemplateColumn Header="Statut" Width="110">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate><ContentControl Style="{StaticResource Badge}" Content="{Binding Statut}" /></DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Header="Montant" Width="110">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate><TextBlock Text="{Binding Montant, Converter={StaticResource Prix}}" Style="{StaticResource CelluleDroite}" FontWeight="SemiBold" /></DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Width="Auto">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" Margin="10,0,0,0">
+                                                    <Button x:Name="Valider" Content="Valider" Style="{StaticResource BoutonLigne}" Visibility="Collapsed"
+                                                            Command="{Binding DataContext.ValiderPaiementCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                                    <Button x:Name="Echec" Content="Échec" Style="{StaticResource BoutonLigneDanger}" Visibility="Collapsed"
+                                                            Command="{Binding DataContext.PaiementEchoueCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                                    <Button x:Name="Recu" Content="Reçu PDF" Style="{StaticResource BoutonLigne}" Visibility="Collapsed"
+                                                            Command="{Binding DataContext.TelechargerRecuCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                                </StackPanel>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding Statut}" Value="EnAttente">
+                                                        <Setter TargetName="Valider" Property="Visibility" Value="Visible" />
+                                                        <Setter TargetName="Echec" Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Statut}" Value="Paye">
+                                                        <Setter TargetName="Recu" Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Statut}" Value="Rembourse">
+                                                        <Setter TargetName="Recu" Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

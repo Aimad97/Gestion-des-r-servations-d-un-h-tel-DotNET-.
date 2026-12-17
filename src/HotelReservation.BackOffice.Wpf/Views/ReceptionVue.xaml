@@ -1,0 +1,49 @@
+<UserControl x:Class="HotelReservation.BackOffice.Wpf.Views.ReceptionVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:HotelReservation.BackOffice.Wpf.Views">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <Border Style="{StaticResource Carte}" Margin="0,0,0,12" Padding="24">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <Border Background="{StaticResource Menthe}" CornerRadius="12" Width="46" Height="46">
+                            <TextBlock Text="&#xED14;" Style="{StaticResource Icone}" FontSize="22" HorizontalAlignment="Center" Foreground="{StaticResource ForetFonce}" />
+                        </Border>
+                        <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="Scanner le QR code du client" FontSize="16" FontWeight="SemiBold" />
+                            <TextBlock Text="Avec un lecteur de codes-barres, cliquez dans le champ puis scannez le bon de réservation. Vous pouvez aussi saisir le numéro (42 ou RES-000042)."
+                                       Style="{StaticResource Discret}" TextWrapping="Wrap" MaxWidth="720" />
+                        </StackPanel>
+                    </StackPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Rechercher" Style="{StaticResource BoutonPrincipal}" Command="{Binding RechercherCommand}" Margin="8,0,0,0" />
+                        <TextBox x:Name="ChampCode" Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}" FontSize="16" MinHeight="40">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Enter" Command="{Binding RechercherCommand}" />
+                            </TextBox.InputBindings>
+                        </TextBox>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition /><ColumnDefinition />
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource Carte}" Margin="0,0,6,0">
+                    <StackPanel>
+                        <TextBlock Text="Arrivées du jour" Style="{StaticResource TitreCarte}" />
+                        <v:TableauReservations Reservations="{Binding Tableau.ArriveesDuJour}" CommandeOuvrir="{Binding OuvrirReservationCommand}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource Carte}" Margin="6,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Départs du jour" Style="{StaticResource TitreCarte}" />
+                        <v:TableauReservations Reservations="{Binding Tableau.DepartsDuJour}" CommandeOuvrir="{Binding OuvrirReservationCommand}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

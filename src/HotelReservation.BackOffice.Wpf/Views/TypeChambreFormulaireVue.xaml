@@ -1,0 +1,31 @@
+<UserControl x:Class="HotelReservation.BackOffice.Wpf.Views.TypeChambreFormulaireVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <StackPanel Style="{StaticResource BlocChamp}">
+            <TextBlock Text="Nom" Style="{StaticResource Libelle}" />
+            <TextBox Text="{Binding Nom, UpdateSourceTrigger=PropertyChanged}" />
+        </StackPanel>
+        <StackPanel Style="{StaticResource BlocChamp}">
+            <TextBlock Text="Description" Style="{StaticResource Libelle}" />
+            <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" Height="70" VerticalContentAlignment="Top" />
+        </StackPanel>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <StackPanel Style="{StaticResource BlocChamp}">
+                <TextBlock Text="Prix par nuit (DH)" Style="{StaticResource Libelle}" />
+                <TextBox Text="{Binding PrixParNuit, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Style="{StaticResource BlocChamp}">
+                <TextBlock Text="Capacité (personnes)" Style="{StaticResource Libelle}" />
+                <TextBox Text="{Binding Capacite, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}" />
+            </StackPanel>
+        </Grid>
+        <StackPanel Style="{StaticResource BlocChamp}">
+            <TextBlock Text="Image (URL, facultatif)" Style="{StaticResource Libelle}" />
+            <TextBox Text="{Binding ImageUrl, UpdateSourceTrigger=PropertyChanged}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

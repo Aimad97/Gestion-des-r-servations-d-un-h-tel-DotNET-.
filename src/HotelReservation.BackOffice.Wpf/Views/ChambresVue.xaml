@@ -1,0 +1,90 @@
+<UserControl x:Class="HotelReservation.BackOffice.Wpf.Views.ChambresVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:i="clr-namespace:HotelReservation.BackOffice.Wpf.Infrastructure"
+             xmlns:v="clr-namespace:HotelReservation.BackOffice.Wpf.Views">
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Style="{StaticResource Carte}" Margin="0,0,0,12" Padding="16,12">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource BoutonPrincipal}" Command="{Binding NouvelleCommand}" VerticalAlignment="Bottom"
+                        Visibility="{Binding EstAdministrateur, Converter={StaticResource Visible}}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE710;" Style="{StaticResource Icone}" FontSize="13" Margin="0,0,8,0" />
+                        <TextBlock Text="Nouvelle chambre" />
+                    </StackPanel>
+                </Button>
+                <WrapPanel>
+                    <StackPanel Margin="0,0,10,0">
+                        <TextBlock Text="Numéro" Style="{StaticResource Libelle}" />
+                        <TextBox Text="{Binding Recherche, UpdateSourceTrigger=PropertyChanged, Delay=200}" Width="140" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,10,0">
+                        <TextBlock Text="Type" Style="{StaticResource Libelle}" />
+                        <ComboBox ItemsSource="{Binding Types}" SelectedValue="{Binding TypeChambreId}" Width="170" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,10,0">
+                        <TextBlock Text="État" Style="{StaticResource Libelle}" />
+                        <ComboBox ItemsSource="{Binding Etats}" SelectedValue="{Binding Etat}" Width="170" />
+                    </StackPanel>
+                </WrapPanel>
+            </DockPanel>
+        </Border>
+
+        <Border Style="{StaticResource Carte}">
+            <DockPanel>
+                <v:Pagination DockPanel.Dock="Bottom" DataContext="{Binding Liste}" />
+                <DataGrid ItemsSource="{Binding Liste.Elements}" i:TriGrille.Liste="{Binding Liste}" i:DoubleClic.Commande="{Binding OuvrirCommand}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Numéro" Binding="{Binding Numero}" SortMemberPath="Numero" Width="90" FontWeight="SemiBold" />
+                        <DataGridTextColumn Header="Étage" Binding="{Binding Etage}" SortMemberPath="Etage" Width="70" />
+                        <DataGridTextColumn Header="Type" Binding="{Binding Type}" SortMemberPath="Type" Width="*" />
+                        <DataGridTextColumn Header="Prix / nuit" Binding="{Binding Prix, Converter={StaticResource Prix}}" SortMemberPath="Prix" Width="120" />
+                        <DataGridTemplateColumn Header="État" SortMemberPath="Etat" Width="120">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border CornerRadius="10" Padding="9,2" HorizontalAlignment="Left"
+                                            Background="{Binding EstDisponible, Converter={StaticResource Ton}}">
+                                        <TextBlock Text="{Binding Etat}" FontSize="12" FontWeight="SemiBold"
+                                                   Foreground="{Binding EstDisponible, Converter={StaticResource Ton}, ConverterParameter=texte}" />
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Ce soir" Binding="{Binding CeSoir}" SortMemberPath="CeSoir" Width="100" />
+                        <DataGridTemplateColumn Width="Auto" CanUserSort="False">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Style="{StaticResource BoutonLigne}"
+                                                Command="{Binding DataContext.BasculerServiceCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}">
+                                            <Button.Content>
+                                                <TextBlock>
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Text" Value="Mettre hors service" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding EstDisponible}" Value="False">
+                                                                    <Setter Property="Text" Value="Remettre en service" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </Button.Content>
+                                        </Button>
+                                        <Button Content="Modifier" Style="{StaticResource BoutonLigne}"
+                                                Visibility="{Binding DataContext.EstAdministrateur, RelativeSource={RelativeSource AncestorType=DataGrid}, Converter={StaticResource Visible}}"
+                                                Command="{Binding DataContext.ModifierCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" />
+                                        <Button Content="Supprimer" Style="{StaticResource BoutonLigneDanger}"
+                                                Visibility="{Binding DataContext.EstAdministrateur, RelativeSource={RelativeSource AncestorType=DataGrid}, Converter={StaticResource Visible}}"
+                                                Command="{Binding DataContext.SupprimerCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+    </DockPanel>
+</UserControl>

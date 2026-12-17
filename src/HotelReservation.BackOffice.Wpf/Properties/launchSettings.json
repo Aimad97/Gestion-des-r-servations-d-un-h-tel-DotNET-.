@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "HotelReservation.BackOffice.Wpf": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

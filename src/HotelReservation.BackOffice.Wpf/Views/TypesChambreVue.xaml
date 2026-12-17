@@ -1,0 +1,55 @@
+<UserControl x:Class="HotelReservation.BackOffice.Wpf.Views.TypesChambreVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:i="clr-namespace:HotelReservation.BackOffice.Wpf.Infrastructure"
+             xmlns:v="clr-namespace:HotelReservation.BackOffice.Wpf.Views">
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Style="{StaticResource Carte}" Margin="0,0,0,12" Padding="16,12">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource BoutonPrincipal}" Command="{Binding NouveauCommand}" VerticalAlignment="Bottom"
+                        Visibility="{Binding EstAdministrateur, Converter={StaticResource Visible}}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE710;" Style="{StaticResource Icone}" FontSize="13" Margin="0,0,8,0" />
+                        <TextBlock Text="Nouveau type" />
+                    </StackPanel>
+                </Button>
+                <StackPanel HorizontalAlignment="Left">
+                    <TextBlock Text="Rechercher (nom, description)" Style="{StaticResource Libelle}" />
+                    <TextBox Text="{Binding Recherche, UpdateSourceTrigger=PropertyChanged, Delay=200}" Width="260" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border Style="{StaticResource Carte}">
+            <DockPanel>
+                <v:Pagination DockPanel.Dock="Bottom" DataContext="{Binding Liste}" />
+                <DataGrid ItemsSource="{Binding Liste.Elements}" i:TriGrille.Liste="{Binding Liste}" i:DoubleClic.Commande="{Binding ModifierCommand}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" SortMemberPath="Nom" Width="150" FontWeight="SemiBold" />
+                        <DataGridTemplateColumn Header="Description" Width="*" CanUserSort="False">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate><TextBlock Text="{Binding Description}" Style="{StaticResource CelluleTexte}" ToolTip="{Binding Description}" /></DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Prix / nuit" Binding="{Binding Prix, Converter={StaticResource Prix}}" SortMemberPath="Prix" Width="120" />
+                        <DataGridTextColumn Header="Capacité" Binding="{Binding Capacite, StringFormat={}{0} pers.}" SortMemberPath="Capacite" Width="90" />
+                        <DataGridTextColumn Header="Chambres" Binding="{Binding NombreChambres}" SortMemberPath="NombreChambres" Width="90" />
+                        <DataGridTemplateColumn Width="Auto" CanUserSort="False">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal"
+                                                Visibility="{Binding DataContext.EstAdministrateur, RelativeSource={RelativeSource AncestorType=DataGrid}, Converter={StaticResource Visible}}">
+                                        <Button Content="Modifier" Style="{StaticResource BoutonLigne}"
+                                                Command="{Binding DataContext.ModifierCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" />
+                                        <Button Content="Supprimer" Style="{StaticResource BoutonLigneDanger}"
+                                                Command="{Binding DataContext.SupprimerCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+    </DockPanel>
+</UserControl>

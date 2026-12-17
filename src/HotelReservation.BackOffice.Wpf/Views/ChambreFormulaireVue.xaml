@@ -1,0 +1,24 @@
+<UserControl x:Class="HotelReservation.BackOffice.Wpf.Views.ChambreFormulaireVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <StackPanel Style="{StaticResource BlocChamp}">
+                <TextBlock Text="Numéro" Style="{StaticResource Libelle}" />
+                <TextBox Text="{Binding Numero, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Style="{StaticResource BlocChamp}">
+                <TextBlock Text="Étage" Style="{StaticResource Libelle}" />
+                <TextBox Text="{Binding Etage, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}" />
+            </StackPanel>
+        </Grid>
+        <StackPanel Style="{StaticResource BlocChamp}">
+            <TextBlock Text="Type de chambre" Style="{StaticResource Libelle}" />
+            <ComboBox ItemsSource="{Binding Types}" SelectedValue="{Binding TypeChambreId}" />
+        </StackPanel>
+        <CheckBox Content="En service (peut être réservée)" IsChecked="{Binding EstDisponible}" />
+    </StackPanel>
+</UserControl>
