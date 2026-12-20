@@ -15,23 +15,34 @@ public class MailKitEmailService(IOptions<EmailOptions> options, ILogger<MailKit
     {
         var config = options.Value;
 
+        var message = new MimeMessage();
+        var expediteur = string.IsNullOrWhiteSpace(config.ExpediteurEmail) ? "reservations@hotel.local" : config.ExpediteurEmail;
+        message.From.Add(new MailboxAddress(config.ExpediteurNom, expediteur));
+        message.To.Add(new MailboxAddress(destinataireNom, destinataireEmail));
+        message.Subject = sujet;
+        message.Body = new BodyBuilder { HtmlBody = corpsHtml }.ToMessageBody();
+
         if (!config.Actif)
         {
-            logger.LogInformation(
-                "Envoi d'e-mails désactivé (Email:Actif = false) : « {Sujet} » non envoyé à {Destinataire}.",
-                sujet, destinataireEmail);
+            // Pas de serveur SMTP configuré : l'e-mail est enregistré dans un fichier .eml qu'on peut ouvrir.
+            var documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            if (string.IsNullOrEmpty(documents))
+                documents = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            var dossier = string.IsNullOrWhiteSpace(config.DossierSimulation)
+                ? Path.Combine(documents, "Hôtel Les Jardins - e-mails")
+                : config.DossierSimulation;
+            Directory.CreateDirectory(dossier);
+            var nomFichier = $"{DateTime.Now:yyyy-MM-dd_HH-mm-ss}_{string.Concat(destinataireEmail.Split(Path.GetInvalidFileNameChars()))}_{Guid.NewGuid().ToString("N")[..6]}.eml";
+            var chemin = Path.Combine(dossier, nomFichier);
+            await message.WriteToAsync(chemin);
+            logger.LogInformation("E-mail simulé (Email:Actif = false) : « {Sujet} » pour {Destinataire} enregistré dans {Fichier}.",
+                sujet, destinataireEmail, chemin);
             return;
         }
 
         if (string.IsNullOrWhiteSpace(config.ServeurSmtp) || string.IsNullOrWhiteSpace(config.ExpediteurEmail))
             throw new InvalidOperationException(
                 "Configuration e-mail incomplète : renseignez Email:ServeurSmtp et Email:ExpediteurEmail.");
-
-        var message = new MimeMessage();
-        message.From.Add(new MailboxAddress(config.ExpediteurNom, config.ExpediteurEmail));
-        message.To.Add(new MailboxAddress(destinataireNom, destinataireEmail));
-        message.Subject = sujet;
-        message.Body = new BodyBuilder { HtmlBody = corpsHtml }.ToMessageBody();
 
         var securite = !config.UtiliserSsl ? SecureSocketOptions.None
             : config.Port == 465 ? SecureSocketOptions.SslOnConnect

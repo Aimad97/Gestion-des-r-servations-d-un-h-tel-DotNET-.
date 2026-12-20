@@ -35,6 +35,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IQrCodeService, QrCodeService>();
         services.AddScoped<IDocumentPdfService, DocumentPdfService>();
         services.AddScoped<IExportExcelService, ExportExcelService>();
+        services.AddScoped<IImportService, ImportService>();
 
         return services;
     }

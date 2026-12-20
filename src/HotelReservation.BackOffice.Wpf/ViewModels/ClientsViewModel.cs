@@ -80,5 +80,8 @@ public partial class ClientsViewModel : PageBase
     }
 
     [RelayCommand]
+    private Task Importer() => ImporterAsync("clients", (s, flux, nom) => s.Imports.ImporterClientsAsync(flux, nom));
+
+    [RelayCommand]
     private Task Exporter() => ExporterAsync($"clients-{Aujourdhui:yyyy-MM-dd}.xlsx", s => s.Exports.ExporterClientsAsync());
 }

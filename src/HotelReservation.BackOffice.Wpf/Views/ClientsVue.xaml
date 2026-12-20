@@ -7,10 +7,17 @@
         <Border DockPanel.Dock="Top" Style="{StaticResource Carte}" Margin="0,0,0,12" Padding="16,12">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
-                    <Button Command="{Binding ExporterCommand}" Margin="0,0,8,0" ToolTip="Exporter tous les clients vers Excel">
+                    <Button Command="{Binding ImporterCommand}" Margin="0,0,8,0" ToolTip="Importer des clients depuis un fichier Excel ou CSV (colonnes Nom, Prénom, E-mail, Téléphone)"
+                            Visibility="{Binding EstAdministrateur, Converter={StaticResource Visible}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8B5;" Style="{StaticResource Icone}" FontSize="13" Margin="0,0,8,0" />
+                            <TextBlock Text="Importer" />
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding ExporterCommand}" Margin="0,0,8,0" ToolTip="Exporter tous les clients vers Excel ou CSV">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE896;" Style="{StaticResource Icone}" FontSize="13" Margin="0,0,8,0" />
-                            <TextBlock Text="Excel" />
+                            <TextBlock Text="Exporter" />
                         </StackPanel>
                     </Button>
                     <Button Style="{StaticResource BoutonPrincipal}" Command="{Binding NouveauCommand}">

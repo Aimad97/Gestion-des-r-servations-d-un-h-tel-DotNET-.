@@ -6,13 +6,21 @@
     <DockPanel>
         <Border DockPanel.Dock="Top" Style="{StaticResource Carte}" Margin="0,0,0,12" Padding="16,12">
             <DockPanel>
-                <Button DockPanel.Dock="Right" Style="{StaticResource BoutonPrincipal}" Command="{Binding NouveauCommand}" VerticalAlignment="Bottom"
-                        Visibility="{Binding EstAdministrateur, Converter={StaticResource Visible}}">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xE710;" Style="{StaticResource Icone}" FontSize="13" Margin="0,0,8,0" />
-                        <TextBlock Text="Nouveau type" />
-                    </StackPanel>
-                </Button>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom"
+                            Visibility="{Binding EstAdministrateur, Converter={StaticResource Visible}}">
+                    <Button Command="{Binding ImporterCommand}" Margin="0,0,8,0" ToolTip="Importer des types depuis un fichier Excel ou CSV (colonnes Nom, Description, Prix / nuit, Capacité, Image)">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8B5;" Style="{StaticResource Icone}" FontSize="13" Margin="0,0,8,0" />
+                            <TextBlock Text="Importer" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource BoutonPrincipal}" Command="{Binding NouveauCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE710;" Style="{StaticResource Icone}" FontSize="13" Margin="0,0,8,0" />
+                            <TextBlock Text="Nouveau type" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
                 <StackPanel HorizontalAlignment="Left">
                     <TextBlock Text="Rechercher (nom, description)" Style="{StaticResource Libelle}" />
                     <TextBox Text="{Binding Recherche, UpdateSourceTrigger=PropertyChanged, Delay=200}" Width="260" />

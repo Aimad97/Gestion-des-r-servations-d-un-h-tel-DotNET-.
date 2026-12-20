@@ -19,6 +19,9 @@ public interface IDialogues
     /// <summary>Demande où enregistrer un fichier ; null si l'utilisateur annule.</summary>
     string? ChoisirFichier(string nomParDefaut, string filtre);
 
+    /// <summary>Demande quel fichier ouvrir (import) ; null si l'utilisateur annule.</summary>
+    string? ChoisirFichierAOuvrir(string filtre);
+
     /// <summary>Ouvre un fichier ou un dossier avec l'application par défaut de Windows.</summary>
     void OuvrirAvecWindows(string chemin);
 }
@@ -66,6 +69,17 @@ public class Dialogues : IDialogues
             InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
             AddExtension = true,
             OverwritePrompt = true,
+        };
+        return dialogue.ShowDialog(Proprietaire) == true ? dialogue.FileName : null;
+    }
+
+    public string? ChoisirFichierAOuvrir(string filtre)
+    {
+        var dialogue = new OpenFileDialog
+        {
+            Filter = filtre,
+            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+            CheckFileExists = true,
         };
         return dialogue.ShowDialog(Proprietaire) == true ? dialogue.FileName : null;
     }

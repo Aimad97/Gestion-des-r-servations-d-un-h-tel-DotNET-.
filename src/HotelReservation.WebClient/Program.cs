@@ -7,12 +7,28 @@ using HotelReservation.WebClient.Infrastructure;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
+using Serilog;
+using Serilog.Events;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Garde les accents tels quels dans le HTML (« é » plutôt que « &#xE9; »), le texte reste encodé contre les injections.
 builder.Services.Configure<Microsoft.Extensions.WebEncoders.WebEncoderOptions>(
     options => options.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
+
+// Fichiers logs : un fichier par jour dans le dossier « logs » du site (la console continue d'afficher les messages).
+builder.Services.AddSerilog((_, journal) => journal
+    .ReadFrom.Configuration(builder.Configuration)
+    .MinimumLevel.Information()
+    .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
+    .MinimumLevel.Override("Microsoft.Hosting.Lifetime", LogEventLevel.Information)
+    .Enrich.FromLogContext()
+    .WriteTo.File(
+        Path.Combine(builder.Environment.ContentRootPath, "logs", "site-.log"),
+        rollingInterval: RollingInterval.Day,
+        retainedFileCountLimit: 31,
+        outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss} [{Level:u3}] {SourceContext}: {Message:lj}{NewLine}{Exception}"),
+    writeToProviders: true);
 
 builder.Services.AddHotelData(builder.Configuration);
 builder.Services.AddHotelServices(builder.Configuration);

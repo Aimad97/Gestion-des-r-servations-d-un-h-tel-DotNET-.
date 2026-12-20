@@ -55,6 +55,9 @@ public partial class TypesChambreViewModel : PageBase
     }
 
     [RelayCommand]
+    private Task Importer() => ImporterAsync("types de chambres", (s, flux, nom) => s.Imports.ImporterTypesChambreAsync(flux, nom));
+
+    [RelayCommand]
     private async Task Modifier(LigneTypeChambre? ligne)
     {
         if (ligne is null || !VerifierAdministrateur())

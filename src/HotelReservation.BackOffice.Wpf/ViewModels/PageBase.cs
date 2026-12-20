@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HotelReservation.BackOffice.Wpf.Infrastructure;
 using HotelReservation.Services.Exceptions;
+using HotelReservation.Services.Interfaces;
 using Microsoft.Extensions.Logging;
 
 namespace HotelReservation.BackOffice.Wpf.ViewModels;
@@ -93,15 +94,41 @@ public abstract partial class PageBase : ObservableObject
     }
 
     /// <summary>Génère un fichier (PDF ou Excel), demande où l'enregistrer puis l'ouvre.</summary>
+    /// <summary>Import depuis un fichier Excel ou CSV choisi par l'utilisateur, puis résumé et rechargement de la liste.</summary>
+    protected async Task ImporterAsync(string quoi, Func<ServicesMetier, System.IO.Stream, string, Task<ResultatImport>> importer)
+    {
+        if (!VerifierAdministrateur())
+            return;
+        var chemin = Dialogues.ChoisirFichierAOuvrir("Excel ou CSV (*.xlsx;*.csv)|*.xlsx;*.csv|Classeur Excel (*.xlsx)|*.xlsx|Fichier CSV (*.csv)|*.csv");
+        if (chemin is null)
+            return;
+        ResultatImport? resultat = null;
+        var ok = await ExecuterAsync(async () =>
+        {
+            await using var flux = System.IO.File.OpenRead(chemin);
+            resultat = await Metier.ExecuterAsync(s => importer(s, flux, System.IO.Path.GetFileName(chemin)));
+            Logger.LogInformation("{Utilisateur} a importé {Fichier} ({Quoi}) : {Ajoutes} ajouté(s), {Ignores} ignoré(s), {Erreurs} erreur(s).",
+                Session.Email, System.IO.Path.GetFileName(chemin), quoi, resultat.Ajoutes, resultat.Ignores, resultat.Erreurs.Count);
+        });
+        if (ok && resultat is not null)
+        {
+            Dialogues.Informer(resultat.Resume(), $"Import des {quoi}");
+            await ChargerAsync();
+        }
+    }
+
     protected Task ExporterAsync(string nomFichier, Func<ServicesMetier, Task<byte[]>> generer)
     {
         var excel = nomFichier.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase);
-        var chemin = Dialogues.ChoisirFichier(nomFichier, excel ? "Classeur Excel (*.xlsx)|*.xlsx" : "Document PDF (*.pdf)|*.pdf");
+        var chemin = Dialogues.ChoisirFichier(nomFichier, excel ? "Classeur Excel (*.xlsx)|*.xlsx|Fichier CSV (*.csv)|*.csv" : "Document PDF (*.pdf)|*.pdf");
         if (chemin is null)
             return Task.CompletedTask;
         return ExecuterAsync(async () =>
         {
             var octets = await Metier.ExecuterAsync(generer);
+            // L'utilisateur a choisi CSV dans la fenêtre d'enregistrement : même contenu que l'export Excel.
+            if (excel && chemin.EndsWith(".csv", StringComparison.OrdinalIgnoreCase))
+                octets = HotelReservation.Services.Implementations.ExportCsv.DepuisExcel(octets);
             await System.IO.File.WriteAllBytesAsync(chemin, octets);
             Logger.LogInformation("{Utilisateur} a exporté {Fichier}.", Session.Email, System.IO.Path.GetFileName(chemin));
             Dialogues.OuvrirAvecWindows(chemin);

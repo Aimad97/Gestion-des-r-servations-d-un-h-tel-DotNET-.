@@ -36,5 +36,6 @@ public class ServicesMetier(IServiceProvider fournisseur)
     public ITableauDeBordService TableauDeBord => fournisseur.GetRequiredService<ITableauDeBordService>();
     public IDocumentPdfService Documents => fournisseur.GetRequiredService<IDocumentPdfService>();
     public IExportExcelService Exports => fournisseur.GetRequiredService<IExportExcelService>();
+    public IImportService Imports => fournisseur.GetRequiredService<IImportService>();
     public IQrCodeService QrCodes => fournisseur.GetRequiredService<IQrCodeService>();
 }
