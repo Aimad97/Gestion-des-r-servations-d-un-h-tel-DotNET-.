@@ -73,10 +73,10 @@ public static class InitialisationBase
         var paiements = fournisseur.GetRequiredService<IPaiementService>();
         var aujourdhui = fournisseur.GetRequiredService<TimeProvider>().GetLocalNow().Date;
 
-        var simple = await types.AjouterTypeAsync(new TypeChambre { Nom = "Simple", Description = "Chambre pour une personne avec lit simple.", PrixParNuit = 60m, Capacite = 1 });
-        var double_ = await types.AjouterTypeAsync(new TypeChambre { Nom = "Double", Description = "Chambre double avec lit queen size.", PrixParNuit = 90m, Capacite = 2 });
-        var familiale = await types.AjouterTypeAsync(new TypeChambre { Nom = "Familiale", Description = "Deux lits doubles, idéale pour les familles.", PrixParNuit = 130m, Capacite = 4 });
-        var suite = await types.AjouterTypeAsync(new TypeChambre { Nom = "Suite", Description = "Suite avec salon séparé et vue.", PrixParNuit = 220m, Capacite = 3 });
+        var simple = await types.AjouterTypeAsync(new TypeChambre { Nom = "Simple", Description = "Chambre pour une personne avec lit simple.", PrixParNuit = 450m, Capacite = 1 });
+        var double_ = await types.AjouterTypeAsync(new TypeChambre { Nom = "Double", Description = "Chambre double avec lit queen size.", PrixParNuit = 650m, Capacite = 2 });
+        var familiale = await types.AjouterTypeAsync(new TypeChambre { Nom = "Familiale", Description = "Deux lits doubles, idéale pour les familles.", PrixParNuit = 950m, Capacite = 4 });
+        var suite = await types.AjouterTypeAsync(new TypeChambre { Nom = "Suite", Description = "Suite avec salon séparé et vue.", PrixParNuit = 1500m, Capacite = 3 });
 
         var liste = new List<Chambre>();
         foreach (var (numero, etage, type) in new[]
@@ -100,12 +100,12 @@ public static class InitialisationBase
         // Yassine arrive aujourd'hui (payée, donc confirmée), Mohamed est en séjour... à partir d'aujourd'hui aussi mais en attente,
         // Bader a une réservation future avec un acompte, Abderrahman une réservation future confirmée.
         var r1 = await reservations.CreerReservationAsync(new DemandeReservation(yassine.Id, liste[2].Id, aujourdhui, aujourdhui.AddDays(3)));
-        await paiements.EnregistrerPaiementAsync(r1.Id, 270m, ModePaiement.CarteBancaire);
+        await paiements.EnregistrerPaiementAsync(r1.Id, 1950m, ModePaiement.CarteBancaire);
 
         await reservations.CreerReservationAsync(new DemandeReservation(mohamed.Id, liste[6].Id, aujourdhui, aujourdhui.AddDays(2)));
 
         var r3 = await reservations.CreerReservationAsync(new DemandeReservation(bader.Id, liste[8].Id, aujourdhui.AddDays(5), aujourdhui.AddDays(8)));
-        await paiements.EnregistrerPaiementAsync(r3.Id, 200m, ModePaiement.Virement);
+        await paiements.EnregistrerPaiementAsync(r3.Id, 1500m, ModePaiement.Virement);
 
         var r4 = await reservations.CreerReservationAsync(new DemandeReservation(abderrahman.Id, liste[4].Id, aujourdhui.AddDays(10), aujourdhui.AddDays(12)));
         await reservations.ConfirmerReservationAsync(r4.Id);

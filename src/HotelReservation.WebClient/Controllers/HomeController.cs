@@ -11,10 +11,11 @@ public class HomeController(ITypeChambreService typesChambre, TimeProvider horlo
     public async Task<IActionResult> Index()
     {
         var demain = horloge.GetLocalNow().Date.AddDays(1);
+        var types = (await typesChambre.ConsulterTypesAsync()).OrderBy(t => t.PrixParNuit).ToList();
         return View(new AccueilViewModel
         {
-            Recherche = new RechercheViewModel { Arrivee = demain, Depart = demain.AddDays(2) },
-            Types = (await typesChambre.ConsulterTypesAsync()).OrderBy(t => t.PrixParNuit).ToList(),
+            Recherche = new RechercheViewModel { Arrivee = demain, Depart = demain.AddDays(2), Types = types },
+            Types = types,
         });
     }
 

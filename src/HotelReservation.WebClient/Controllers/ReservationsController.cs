@@ -202,6 +202,15 @@ public class ReservationsController(
             return RedirectToAction("Recherche", "Chambres", new { typeChambreId = type.Id, personnes = modele.Personnes });
         }
 
+        if (modele.Personnes > type.Capacite)
+        {
+            Erreur($"La chambre « {type.Nom} » accueille au maximum {Affichage.Personnes(type.Capacite)}. Choisissez une chambre plus grande.");
+            return RedirectToAction("Recherche", "Chambres", new
+            {
+                arrivee = Champ(modele.Arrivee), depart = Champ(modele.Depart), personnes = modele.Personnes,
+            });
+        }
+
         try
         {
             var offre = (await ChambresController.RechercherOffresAsync(

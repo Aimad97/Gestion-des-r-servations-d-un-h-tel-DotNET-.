@@ -27,6 +27,10 @@ public class ChambresController(ITypeChambreService typesChambre, IChambreServic
             return View(modele);
         }
 
+        var maxPersonnes = modele.Types.Count > 0 ? modele.Types.Max(t => t.Capacite) : 0;
+        if (maxPersonnes > 0 && modele.Personnes > maxPersonnes)
+            ModelState.AddModelError(string.Empty, $"Nos chambres accueillent au maximum {Affichage.Personnes(maxPersonnes)}.");
+
         if (!ModelState.IsValid)
             return View(modele);
 

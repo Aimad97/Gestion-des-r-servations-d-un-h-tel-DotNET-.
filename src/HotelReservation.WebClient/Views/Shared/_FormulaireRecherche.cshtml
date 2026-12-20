@@ -2,6 +2,9 @@
 @{
     var avance = ViewData["Avance"] is true;
     var aujourdhui = Affichage.PourChampDate(DateTime.Today);
+    // on propose seulement le nombre de personnes que la plus grande chambre peut accueillir
+    var maxPersonnes = Model.Types.Count > 0 ? Model.Types.Max(t => t.Capacite) : 4;
+    maxPersonnes = Math.Max(maxPersonnes, Model.Personnes);
 }
 <form asp-controller="Chambres" asp-action="Recherche" method="get" class="carte carte-recherche" novalidate>
     <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
@@ -19,7 +22,7 @@
         <div class="col-6 col-lg-2">
             <label asp-for="Personnes" class="form-label"></label>
             <select asp-for="Personnes" class="form-select">
-                @for (var i = 1; i <= 6; i++)
+                @for (var i = 1; i <= maxPersonnes; i++)
                 {
                     <option value="@i">@Affichage.Personnes(i)</option>
                 }
